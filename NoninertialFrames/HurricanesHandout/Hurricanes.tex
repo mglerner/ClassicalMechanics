@@ -1,0 +1,360 @@
+% Written 2026-11-30 for Smith PHY 317 (Classical Mechanics), for the class after Taylor 9.7-9.8
+% (class 32, Wed Dec 2 2026). Same macros.tex and shape as the AstroLagrange handout
+% (Lagrangian/AstroLagrangeHandout): an opening paragraph, a rule, the results first and the steps
+% after. The figure hurricane_coriolis.pdf is drawn by make_figure.py in this folder, which also
+% prints every number quoted below.
+% Build: latexmk -pdf Hurricanes.tex
+\documentclass[12pt]{article}
+\input{macros}
+
+\usepackage[utf8]{inputenc}
+\usepackage{booktabs}
+\usepackage[colorlinks=true, linkcolor=blue, citecolor=blue, urlcolor=blue]{hyperref}
+
+\newcommand{\Om}{\Omega}
+\newcommand{\Ro}{\mathrm{Ro}}
+\newcommand{\rhat}{\hat{\mathbf{r}}}
+\newcommand{\phihat}{\hat{\boldsymbol{\phi}}}
+\newcommand{\zhat}{\hat{\mathbf{z}}}
+
+\begin{document}
+\title{Hurricanes and the Coriolis force: \\ where they form, which way they turn, and what holds them together}
+\date{\today}
+
+\maketitle
+
+These notes are for folks who have read Taylor, \emph{Classical
+Mechanics}~\cite{taylor}, Sections 9.7 and 9.8. Taylor gives cyclones one
+paragraph and one figure (Figure~9.13, p.~350). Here we push that paragraph
+far enough to answer three questions: why hurricanes form in a band of
+latitudes on either side of the equator and almost never on it, why they turn
+counterclockwise in the north and clockwise in the south, and what the
+Coriolis force is and is not doing once the storm has formed. Everything uses
+the Coriolis force of (9.35) and Newton's second law in polar coordinates,
+(1.48). The meteorology is quoted, not derived, and the references say where
+it comes from.
+
+A word on names: \emph{tropical cyclone} is the general term for a rotating
+storm that forms over warm tropical ocean. A strong one is called a hurricane
+in the Atlantic and eastern Pacific, a typhoon in the western Pacific and a
+cyclone in the Indian Ocean and around Australia. ``Hurricane'' officially
+starts at a sustained wind of 33~m/s (74~mph), and the top category, 5, at
+70~m/s (157~mph)~\cite{sshws}.
+
+\setlength{\unitlength}{1in}
+
+\noindent\begin{picture}(7,.1)
+\put(0,0) {\line(1,0){7}}
+\end{picture}
+
+\section{The results}
+
+Write $\lambda$ for latitude ($\lambda = 90^\circ - \theta$, where $\theta$ is
+Taylor's colatitude) and $\Om = 7.29\times 10^{-5}$~s$^{-1}$ for the Earth's
+rotation rate.
+\begin{enumerate}
+\item \textbf{Strength.} For air moving horizontally at speed $v$, the
+  horizontal part of the Coriolis force per unit mass is $f v$, where
+  \begin{equation}
+    f = 2\Om\sin\lambda \label{eq:f}
+  \end{equation}
+  is called the Coriolis parameter. It is zero on the equator and largest at
+  the poles (Figure~\ref{fig:both}(a)).
+\item \textbf{Direction.} The force is to the right of the velocity in the
+  Northern Hemisphere and to the left in the Southern. Air converging on a
+  center of low pressure therefore circulates counterclockwise in the north
+  and clockwise in the south.
+\item \textbf{Where.} Most tropical cyclones form between about $5^\circ$ and
+  $20^\circ$ from the equator. Within about $5^\circ$ (500~km) $f$ is too small to
+  spin the inflowing air up. Poleward of the band the limit is not the
+  Coriolis force at all: the ocean is too cool.
+\item \textbf{Spin-up.} Air drawn toward the center conserves
+  \begin{equation}
+    M = r v + \tfrac{1}{2} f r^2 \label{eq:M}
+  \end{equation}
+  ($r$ the distance from the center, $v$ the tangential speed relative to the
+  ground), if we ignore friction. Air at rest 500~km out at latitude
+  $20^\circ$ would arrive at $r = 50$~km moving at 123~m/s; at latitude
+  $5^\circ$, at 32~m/s; on the equator, at 0 (Figure~\ref{fig:both}(b)).
+\item \textbf{Balance.} In the grown storm the inward pressure force is
+  balanced by the centrifugal and Coriolis forces together. Their ratio is the
+  Rossby number, $\Ro = v/(f r)$. At the wall of the eye $\Ro\approx 20$: the
+  Coriolis force started the spin, but there it is a 5\% correction to the
+  balance.
+\end{enumerate}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=\textwidth]{hurricane_coriolis.pdf}
+  \caption{(a) The Coriolis parameter \eqref{eq:f}; the shaded bands are where
+    most tropical cyclones form. (b) The tangential speed \eqref{eq:spinup} of
+    air that starts at rest (relative to the ground) 500~km from the center
+    and is drawn inward with no friction, at four latitudes. Real winds are
+    slower, because friction with the sea takes angular momentum out. The
+    shaded band is the range of hurricane-force winds up to the start of
+    category~5.}
+  \label{fig:both}
+\end{figure}
+
+\section{The horizontal Coriolis force}
+
+Use Taylor's axes at a point on the Earth's surface: $x$ east, $y$ north, $z$
+up. For wind blowing horizontally, $\dot{\vr} = (\dot x, \dot y, 0)$, Taylor's
+(9.52) gives
+\begin{align}
+  \dot{\vr}\times\boldsymbol{\Om}
+    &= (\dot y\,\Om\cos\theta,\; -\dot x\,\Om\cos\theta,\; \dot x\,\Om\sin\theta)
+      && \text{((9.52) with $\dot z = 0$)} \notag \\
+  \mathbf{F}_{\rm cor} = 2m\,\dot{\vr}\times\boldsymbol{\Om}
+    &= m f\,(\dot y,\; -\dot x,\; 0) + 2m\Om\sin\theta\,(0,\; 0,\; \dot x)
+      && \text{((9.35); $2\Om\cos\theta = 2\Om\sin\lambda = f$)}
+      \label{eq:fcor}
+\end{align}
+The first term is horizontal, has magnitude $m f v$, and is perpendicular to
+the velocity. Try it with wind blowing north, $(0, v, 0)$: the force is
+$m f\,(v, 0, 0)$, which is east, to the right. For $\lambda < 0$ (the Southern
+Hemisphere) $f$ is negative and the force is to the left. The second term is
+vertical; it is tiny compared with $mg$, and we drop it.
+
+The whole story of where hurricanes form is in the factor $\sin\lambda$. Only
+the vertical component of $\boldsymbol{\Om}$, which is $\Om\sin\lambda$,
+deflects horizontal motion, and on the equator $\boldsymbol{\Om}$ is
+horizontal. This is the same factor that sets the rate of the Foucault
+pendulum (Section~9.9): the ground under you turns about the local vertical
+at $\Om\sin\lambda = f/2$.
+
+\begin{center}
+\begin{tabular}{lccccccc}
+\toprule
+Latitude $\lambda$ & $0^\circ$ & $1.5^\circ$ & $5^\circ$ & $10^\circ$ & $20^\circ$ & $45^\circ$ & $90^\circ$ \\
+\midrule
+$f$ ($10^{-5}$~s$^{-1}$) & 0 & 0.38 & 1.27 & 2.53 & 4.99 & 10.3 & 14.6 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Which way they turn}
+
+A hurricane is built around a center of low pressure, so the pressure force
+on the surrounding air points inward and air starts to move toward the
+center from every side. In the Northern Hemisphere each stream is pushed to
+its own right, so each one misses the center on the right-hand side, and
+together they make a counterclockwise circulation seen from above. That is
+Taylor's Figure~9.13. In the Southern Hemisphere every stream is pushed to
+its left and the circulation is clockwise. Satellite pictures of storms in
+the two hemispheres are mirror images of each other for this reason.
+
+\section{Where they form}
+
+The standard list of conditions for a tropical cyclone to
+form~\cite{faq, gray} is: ocean water of at least $26.5^\circ$C down to a
+depth of about 50~m (the storm is a heat engine, and this is its fuel); air
+that is moist and unstable to convection; little vertical wind shear (wind that
+changes with height tears a young storm apart); a disturbance already present
+to start from; and a distance of at least 500~km from the equator. Only the
+last is about the Coriolis force. Gray's survey found
+that most form within $20^\circ$ of the equator (about 87\% of the
+disturbances that became storms started there)~\cite{gray}.
+
+\textbf{The edge near the equator is set by $f$.} Five degrees of latitude is
+556~km, and there $f$ is a quarter of its value at $20^\circ$. Section~5
+turns that into wind speeds. The closest approach on record is Typhoon Vamei,
+which formed near Singapore in December 2001 at about $1.5^\circ$~N. Chang,
+Liu and Kuo~\cite{vamei} put the chance of a repeat at once in 100 to 400
+years: a strong, persistent surge of the winter monsoon, turning in the narrow sea
+between Borneo and the Malay Peninsula, supplied the rotation that $f$ could
+not.
+
+\textbf{The poleward edge is set by the ocean.} $f$ keeps growing toward the
+poles, so the Coriolis force is not what stops hurricanes from forming at
+$40^\circ$: the water is too cool and the wind shear too strong. Storms that
+form in the tropics do travel there. They drift west in the trade winds and
+toward the pole, and the variation of $f$ across the storm adds a drift of
+its own, poleward and westward at a meter or two per second (the ``beta
+drift''; $\beta$ is the meteorologists' name for $df/dy$)~\cite{chan}.
+
+\textbf{The oceans with almost none.} The South Atlantic has the same $f$ as
+the North Atlantic at the same latitude, and nearly no hurricanes. The one on
+record, Catarina (Brazil, March 2004), formed during an unprecedented spell of
+low wind shear~\cite{catarina}. A quiet ocean is not evidence about the
+Coriolis force.
+
+\section{Spin-up: the conserved quantity}
+
+Now the mechanics. Work in the frame of the ground and put polar coordinates
+$(r, \phi)$ on the horizontal plane with the origin at the storm's center and
+$\phi$ increasing counterclockwise seen from above. Follow one parcel of air
+of mass $m$ with radial velocity $\dot r$ (negative for inflow) and tangential
+velocity $v = r\dot\phi$. Three assumptions: the pressure depends only on
+$r$, so the pressure force is radial; there is no friction; and $f$ has one
+value over the whole storm.
+
+Result first: $M = r v + \tfrac12 f r^2$ is constant along the parcel's path.
+
+We need the horizontal Coriolis force of \eqref{eq:fcor} in polar
+components. In vector form it is $m f\,\dot{\vr}\times\zhat$, and
+$\rhat\times\zhat = -\phihat$, $\phihat\times\zhat = \rhat$, so
+\begin{align}
+  \mathbf{F}_{\rm cor}
+    &= m f\,(\dot r\,\rhat + v\,\phihat)\times\zhat
+      && \text{(horizontal part of \eqref{eq:fcor})} \notag \\
+    &= m f\,v\,\rhat - m f\,\dot r\,\phihat
+      && \text{(the two cross products)} \label{eq:fcorpolar}
+\end{align}
+The $\phi$ component of Newton's second law in polar coordinates, Taylor's
+(1.48), is then
+\begin{align}
+  m\,(r\ddot\phi + 2\dot r\dot\phi) &= -m f\,\dot r
+      && \text{(only the Coriolis force has a $\phi$ component)} \notag \\
+  \frac{1}{r}\frac{d}{dt}\left(r^2\dot\phi\right) &= -f\,\dot r
+      && \text{(the left side is a total derivative)} \notag \\
+  \frac{d}{dt}\left(r v\right) &= -f\,r\,\dot r
+      && \text{(multiply by $r$; $v = r\dot\phi$)} \notag \\
+  \frac{d}{dt}\left(r v + \tfrac12 f r^2\right) &= 0
+      && \text{($r\dot r$ is the derivative of $r^2/2$)} \label{eq:conserved}
+\end{align}
+which is \eqref{eq:M}. Inflow ($\dot r < 0$) with $f > 0$ makes $r v$ grow:
+counterclockwise spin, as in Section~3.
+
+\textbf{What $M$ is.} The ground turns about the local vertical at $f/2$, so
+seen from an inertial frame the parcel's tangential velocity about the
+storm's axis is $v + \tfrac12 f r$, and $M = r\,(v + \tfrac12 f r)$ is its
+angular momentum per unit mass about that axis. The pressure force is radial,
+a central force, and \eqref{eq:conserved} is the angular momentum conservation
+of Chapter~3. A hurricane spins up for the reason a skater does when she
+pulls her arms in. The angular momentum the air starts with is the Earth's,
+$\tfrac12 f r_0^2$, and on the equator there is none to concentrate.
+
+\textbf{Numbers.} For air that starts at rest relative to the ground at
+radius $r_0$, \eqref{eq:M} gives
+\begin{equation}
+  v(r) = \frac{f\,(r_0^2 - r^2)}{2r}. \label{eq:spinup}
+\end{equation}
+With $r_0 = 500$~km and $r = 50$~km, about where the strongest winds are in a
+large hurricane~\cite{emanuel}:
+
+\begin{center}
+\begin{tabular}{lcccc}
+\toprule
+Latitude $\lambda$ & $20^\circ$ & $10^\circ$ & $5^\circ$ & $1.5^\circ$ \\
+\midrule
+$M = \tfrac12 f r_0^2$ ($10^6$~m$^2$/s) & 6.24 & 3.17 & 1.59 & 0.48 \\
+$v$ at $r = 50$~km (m/s) & 123 & 63 & 32 & 9 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent The same inflow that would make a violent hurricane at $20^\circ$
+falls just short of hurricane force at $5^\circ$ and makes a breeze at
+$1.5^\circ$.
+
+\textbf{Where this is wrong.} These are upper limits, not predictions. Air
+near the sea surface loses angular momentum to friction on the way in, which
+is why real hurricanes blow at 33 to 70~m/s and more, not 123. Friction is
+also part of why the air near the surface moves inward at all: it slows the
+wind below the speed that the balance of Section~6 needs, and the pressure
+force wins. And $f$ is not constant: across 500~km at
+$20^\circ$ it changes by about 20\% either way. What drives the inflow, the
+heat taken from the ocean, is the subject of Emanuel's review~\cite{emanuel}.
+
+\section{What holds the grown storm together}
+
+Now take the storm as formed and steady: air circling at speed $v$ on a
+circle of radius $r$, with $\dot r = 0$. The $r$ component of (1.48) has
+$\ddot r - r\dot\phi^2 = -v^2/r$ on the left. On the right are the pressure
+force, inward, $-(1/\rho)\,dp/dr$ per unit mass ($\rho$ is the density of the
+air and $dp/dr > 0$, low pressure at the center), and the radial part of
+\eqref{eq:fcorpolar}, outward:
+\begin{align}
+  -\frac{v^2}{r} &= -\frac{1}{\rho}\frac{dp}{dr} + f v
+      && \text{(the $r$ equation, per unit mass)} \notag \\
+  \frac{1}{\rho}\frac{dp}{dr} &= \frac{v^2}{r} + f v
+      && \text{(pressure $=$ centrifugal $+$ Coriolis)} \label{eq:gradient}
+\end{align}
+Meteorologists call \eqref{eq:gradient} gradient wind balance~\cite{holton}.
+The ratio of its two terms is the Rossby number,
+\begin{equation}
+  \Ro = \frac{v^2/r}{f v} = \frac{v}{f r}.
+\end{equation}
+
+\begin{center}
+\begin{tabular}{lccccl}
+\toprule
+ & $v$ (m/s) & $r$ (km) & $\lambda$ & $\Ro$ & The pressure force is balanced by \\
+\midrule
+Wall of the eye & 50 & 50 & $20^\circ$ & 20 & the centrifugal force (95\%) \\
+Outer part of the hurricane & 15 & 400 & $20^\circ$ & 0.75 & both \\
+Ordinary mid-latitude low & 10 & 1000 & $45^\circ$ & 0.10 & the Coriolis force (91\%) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent (The speeds and sizes are round numbers chosen to be typical.) The
+caption of Taylor's Figure~9.13, ``the inward pressure force balancing the
+outward Coriolis force,'' is the last row: the large, slow lows on a weather
+map. In the core of a hurricane it is the centrifugal force that does the
+balancing, and the Coriolis force matters again only far from the center.
+
+So the Coriolis force does two different jobs. While the storm forms, it is
+the only horizontal force with a component around the center, and so the only
+thing that can start the rotation; that is why the latitude matters. Once the
+storm has formed, the fast winds near the center are held on their circles by
+the pressure gradient against the centrifugal force, and the Coriolis force
+is nearly a bystander there.
+
+\begin{thebibliography}{99}
+\item[] \emph{A note on the references.} This handout was drafted with
+  Claude (Anthropic's AI model) on November 30, 2026, and the references were
+  checked by web search that day, not by reading each one through. The table
+  says how far each check went.
+
+  \smallskip
+  {\footnotesize\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{11.5cm}@{}}
+  \toprule
+  Reference & What was checked \\
+  \midrule
+  Taylor~\cite{taylor} & Read: Section~9.7, Figure~9.13 and its caption, (1.48), (9.35), (9.52). \\
+  NOAA FAQ~\cite{faq} & Entries A15 and A16 as returned by a search (an archived copy of the page): the list of conditions, $26.5^\circ$C, 50~m, 500~km. \\
+  Gray~\cite{gray} & Citation and abstract. The 87\% is from the machine-read text of a scan and should be checked against the paper before it is quoted further. \\
+  Chang, Liu and Kuo~\cite{vamei} & Citation and abstract ($1.5^\circ$, once in 100 to 400 years). The monsoon-surge mechanism is from summaries of the paper. \\
+  Chan~\cite{chan} & Title, journal, year and DOI. The page numbers are from memory. The drift speed (1 to 2.5~m/s in what the search returned) is from other papers that cite this literature, not from the review's own text. \\
+  Pezza and Simmonds~\cite{catarina} & Citation and abstract. \\
+  Emanuel~\cite{emanuel} & Citation only. The 50~km radius of strongest wind is a round number inside the 10 to 100~km range that an earlier review of his gives. \\
+  Holton and Hakim~\cite{holton} & The table of contents (Section~3.2, ``Balanced flow''). The text was not read. \\
+  Saffir--Simpson scale~\cite{sshws} & The thresholds are from memory and the page was not re-read. \\
+  \bottomrule
+  \end{tabular}}
+  \smallskip
+\bibitem{taylor} J.~R. Taylor, \emph{Classical Mechanics} (University Science Books, Sausalito,
+  2005). Our course text. Cyclones: Section~9.7, p.~350.
+\bibitem{faq} C.~Landsea, ``How do tropical cyclones form?'' (A15) and ``Why do tropical
+  cyclones require $80^\circ$F ($26.5^\circ$C) ocean temperatures to form?'' (A16), in
+  \emph{Frequently Asked Questions}, NOAA Atlantic Oceanographic and Meteorological Laboratory,
+  Hurricane Research Division, \url{https://www.aoml.noaa.gov/hrd/tcfaq/A15.html} and
+  \url{https://www.aoml.noaa.gov/hrd/tcfaq/A16.html} (accessed November 30, 2026).
+\bibitem{gray} W.~M. Gray, ``Global view of the origin of tropical disturbances and storms,''
+  \emph{Monthly Weather Review} \textbf{96}, 669--700 (1968). The classic survey of where and
+  when tropical cyclones form, and of the conditions they need.
+\bibitem{vamei} C.-P. Chang, C.-H. Liu and H.-C. Kuo, ``Typhoon Vamei: An equatorial tropical
+  cyclone formation,'' \emph{Geophysical Research Letters} \textbf{30}(3), 1150 (2003),
+  \href{https://doi.org/10.1029/2002GL016365}{doi:10.1029/2002GL016365}.
+\bibitem{chan} J.~C.~L. Chan, ``The physics of tropical cyclone motion,'' \emph{Annual Review of
+  Fluid Mechanics} \textbf{37}, 99--128 (2005),
+  \href{https://doi.org/10.1146/annurev.fluid.37.061903.175702}{doi:10.1146/annurev.fluid.37.061903.175702}.
+\bibitem{catarina} A.~B. Pezza and I.~Simmonds, ``The first South Atlantic hurricane:
+  Unprecedented blocking, low shear and climate change,'' \emph{Geophysical Research Letters}
+  \textbf{32}, L15712 (2005),
+  \href{https://doi.org/10.1029/2005GL023390}{doi:10.1029/2005GL023390}.
+\bibitem{emanuel} K.~Emanuel, ``Tropical cyclones,'' \emph{Annual Review of Earth and Planetary
+  Sciences} \textbf{31}, 75--104 (2003),
+  \href{https://doi.org/10.1146/annurev.earth.31.100901.141259}{doi:10.1146/annurev.earth.31.100901.141259}.
+  A physicist-friendly review of the whole machine: the energy source, the structure, the
+  maximum possible wind.
+\bibitem{holton} J.~R. Holton and G.~J. Hakim, \emph{An Introduction to Dynamic Meteorology},
+  5th ed.\ (Academic Press, 2012), Section~3.2, balanced flow: the standard textbook treatment of
+  the balance in Section~6.
+\bibitem{sshws} National Hurricane Center, ``Saffir--Simpson Hurricane Wind Scale,''
+  \url{https://www.nhc.noaa.gov/aboutsshws.php}.
+\end{thebibliography}
+
+\end{document}
