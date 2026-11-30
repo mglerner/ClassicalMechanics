@@ -83,7 +83,7 @@ Homework: HW08: 7.3, 7.10, 7.14; HW09: 7.27, 7.31, 7.34, 7.38 (optional challeng
 | 2 | 8.19, 8.20 | 8.12, 8.21 |
 | 3 | 8.28, 8.32 | 8.29, 8.33, 8.34 |
 
-Homework: HW09: 8.2; HW10: 8.9, 8.13, 8.14 (optional challenge), 8.15, 8.18, 8.23; HW11: 8.27 (optional challenge), 8.33
+Homework: HW09: 8.2; HW10: 8.9, 8.13, 8.14 (optional challenge), 8.15, 8.18, 8.23; HW11: 8.33, 8.27 (optional)
 
 ## Chapter 9
 
@@ -93,7 +93,7 @@ Homework: HW09: 8.2; HW10: 8.9, 8.13, 8.14 (optional challenge), 8.15, 8.18, 8.2
 | 2 | 9.7 | 9.8 |
 | 3 | 9.12, 9.13 | 9.14, 9.16, 9.19 |
 
-Homework: HW11: 9.3, 9.9, 9.15, 9.17, 9.28, 9.29 (optional challenge)
+Homework: HW11: 9.9, 9.17, 9.3 (optional), 9.15 (optional), 9.28 (optional), 9.29 (optional)
 
 ## Chapter 11
 
@@ -103,7 +103,7 @@ Homework: HW11: 9.3, 9.9, 9.15, 9.17, 9.28, 9.29 (optional challenge)
 | 2 | -- | 11.5 |
 | 3 | -- | -- |
 
-Homework: HW12: 11.6, 11.9, 11.12, 11.14, 11.17 (optional)
+Homework: HW11: 11.6, 11.9 (optional), 11.12 (optional), 11.14 (optional), 11.17 (optional)
 
 ## Chapter 12
 
@@ -112,4 +112,4 @@ Homework: HW12: 11.6, 11.9, 11.12, 11.14, 11.17 (optional)
 | 1 | -- | driven-pendulum notebook: period exploration, Poincare section |
 | 2 | -- | bifurcation diagram, Lyapunov exponent |
 
-Homework: HW13: 12.1, 12.6, 12.7, 12.8-12.10 (optional), 12.13 + parts (b), (c)
+Homework: HW13: 12.1, 12.13 + parts (b), (c), 12.6 (optional), 12.7 (optional), 12.8-12.10 (optional)

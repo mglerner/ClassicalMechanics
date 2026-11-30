@@ -367,23 +367,29 @@ HWS = [
     (10, date(2026, 11, 20), date(2026, 11, 16), {8},    # changing orbits is Mon Nov 16 after the lost Nov 13; due on the Exam 2 day (HW_ON_EXAM_DAY)
      "8.3-8.8: central-force motion, orbits, changing orbits",
      "8.9, 8.13, 8.14 [optional challenge], 8.15, 8.18, 8.23"),
-    (11, date(2026, 12, 2), date(2026, 11, 30), {8, 9},    # was Mon Nov 30; Coriolis is Nov 30 after the lost Nov 13 (Michael, 2026-11-16)
-     "8.8, Ch 9: non-inertial frames, Coriolis",
-     "8.27 [optional challenge], 8.33, 9.3, 9.9, 9.15 [Northampton "
-     "colatitude 48 deg], 9.17, 9.28, 9.29 [optional challenge]"),
-    # DECISION OWED (2026-11-06 slip): Ch 11 now runs Nov 30, Dec 2 and Dec 4, so the double pendulum
-    # (11.14's small-angle U, 11.17) is taught Fri Dec 4, the day HW12 is due at 10 PM. covers_through
-    # is held at Wed Dec 2 (class 33, normal coordinates) so the due > covers_through guard builds;
-    # with Dec 4 it fires. Michael's call: move the due date (Mon Dec 7 is Exam 3), move 11.14/11.17
-    # to HW13, or accept the same-day gap.
-    (12, date(2026, 12, 7), date(2026, 12, 4), {11},    # was Fri Dec 4; Ch 11 is now Dec 2, 4, 7 and Exam 3 Wed Dec 9 (2026-11-16); double pendulum taught on the due day
-     "Ch 11: coupled oscillators, normal modes, double pendulum",
-     "11.6, 11.9, 11.12, 11.14 [Lagrangian supplied as a check], 11.17 "
-     "[optional]"),
-    (13, date(2026, 12, 14), date(2026, 12, 11), {12},    # Ch 12 is Dec 9 and 11 after the 2026-11-06 slip; the set goes live Fri Dec 4, before either
+    # END-OF-TERM CUT (Michael, 2026-11-30; plan: reports/courses-reschedule-plan-2026-11-29.html). The lost Nov 13
+    # left three sets and fourteen required problems in the last two weeks. Now: HW11 and HW12 are ONE set, handed
+    # in as HW11 on Fri Dec 4 (HW_MERGED_INTO below), four required problems, one per high note of Will's F2025
+    # Exam 3 (8.33 thrust factor; 9.9 the Coriolis vector; 9.17 the centrifugal term; 11.6 M, K, frequencies,
+    # modes); HW13 is two required problems, due Tue Dec 15. Everything else that was assigned is optional.
+    # 11.14 is optional because the double pendulum is taught Mon Dec 7, after the due date (this was the
+    # "DECISION OWED" of 2026-11-06); 12.6 because at that drive strength the motion is periodic, so 12.13 is
+    # the chaos problem. Was: HW11 Wed Dec 2 "8.27 [optional challenge], 8.33, 9.3, 9.9, 9.15, 9.17, 9.28,
+    # 9.29 [optional challenge]"; HW12 Mon Dec 7 "11.6, 11.9, 11.12, 11.14, 11.17 [optional]"; HW13 Mon Dec 14
+    # "12.1, 12.6, 12.7, 12.8-12.10 [optional], 12.13 + custom parts (b), (c)".
+    (11, date(2026, 12, 4), date(2026, 12, 2), {8, 9, 11},
+     "8.8, Ch 9, 11.1-11.2: changing orbits; centrifugal and Coriolis forces; "
+     "coupled oscillators",
+     "8.33, 9.9, 9.17, 11.6. Optional, not graded: 8.27, 9.3, 9.15 "
+     "[Northampton colatitude 48 deg], 9.28, 9.29, 11.9, 11.12, 11.14 "
+     "[Lagrangian supplied as a check], 11.17"),
+    (12, date(2026, 12, 4), date(2026, 12, 2), {11},
+     "Ch 11: merged into HW11",
+     "none: handed in as part of HW11; the HW11 score is entered for HW12 too"),
+    (13, date(2026, 12, 15), date(2026, 12, 14), {12},    # 12.13's Lyapunov exponent is class 37, Mon Dec 14; Tue Dec 15 is the last day of Smith classes
      "Ch 12: chaos",
-     "12.1, 12.6, 12.7 [computational: use the class program or write your "
-     "own], 12.8-12.10 [optional], 12.13 + custom parts (b), (c)"),
+     "12.1, 12.13 + custom parts (b), (c). Optional, not graded: 12.6, 12.7 "
+     "[computational: use the class program or write your own], 12.8-12.10"),
 ]
 
 # Extra (non-HW) due dates shown in the HW Due column.
@@ -403,6 +409,12 @@ HW_ON_EXAM_DAY = {5, 10}    # HW10 is Ch 8; Exam 2 (Ch 5-7) moved onto its date 
 
 # Sets due on a day that became a no-class day after the deadline passed (HW09: Fri Nov 13).
 HW_DUE_ON_LOST_DAY = {9}
+
+# Sets with no work of their own: {set: the set it is handed in with}. The Moodle item and the
+# gradebook column stay (13 sets, lowest dropped), nothing is submitted there, and Michael enters the
+# other set's score in it. The same-day and due-order guards skip these; the course map shows no due
+# chip for them (Michael, 2026-11-30: HW12 into HW11).
+HW_MERGED_INTO = {12: 11}
 
 # ---------------------------------------------------------------- PCCIs
 # Pre-Class Check-Ins, same machinery as PHY 210 (decision 2026-09-02):
@@ -529,18 +541,18 @@ CHAPTER_PROBLEMS = {
             inclass=[["8.3", "8.10"], ["8.12", "8.21"], ["8.29", "8.33", "8.34"]],
             hw=[("HW09", ["8.2"]),
                 ("HW10", ["8.9", "8.13", "8.14 (optional challenge)", "8.15", "8.18", "8.23"]),
-                ("HW11", ["8.27 (optional challenge)", "8.33"])]),
+                ("HW11", ["8.33", "8.27 (optional)"])]),
     9: dict(lookat=[["9.1"], ["9.7"], ["9.12", "9.13"]],
             inclass=[["9.2"], ["9.8"], ["9.14", "9.16", "9.19"]],
-            hw=[("HW11", ["9.3", "9.9", "9.15", "9.17", "9.28", "9.29 (optional challenge)"])]),
+            hw=[("HW11", ["9.9", "9.17", "9.3 (optional)", "9.15 (optional)", "9.28 (optional)", "9.29 (optional)"])]),
     11: dict(lookat=[["11.1"], [], []],
              inclass=[["11.2", "11.3"], ["11.5"], []],
-             hw=[("HW12", ["11.6", "11.9", "11.12", "11.14", "11.17 (optional)"])]),
+             hw=[("HW11", ["11.6", "11.9 (optional)", "11.12 (optional)", "11.14 (optional)", "11.17 (optional)"])]),
     12: dict(lookat=[[], []],
              inclass=[["driven-pendulum notebook: period exploration, Poincare section"],
                       ["bifurcation diagram, Lyapunov exponent"]],
-             hw=[("HW13", ["12.1", "12.6", "12.7", "12.8-12.10 (optional)",
-                           "12.13 + parts (b), (c)"])]),
+             hw=[("HW13", ["12.1", "12.13 + parts (b), (c)", "12.6 (optional)", "12.7 (optional)",
+                           "12.8-12.10 (optional)"])]),
 }
 
 
@@ -641,14 +653,16 @@ def build(outpath):
     # time, and a full set on each of two class days in a row is a
     # nonstarter -- so this is a guard, not a preference. Grace dates do
     # not count; only the primary deadlines in HWS do.
-    in_order = sorted(hw_due.items(), key=lambda kv: kv[1])
+    for hw, into in HW_MERGED_INTO.items():
+        assert hw_due[hw] == hw_due[into], f"HW{hw:02d} is merged into HW{into:02d} but has another due date"
+    in_order = sorted(((h, d) for h, d in hw_due.items() if h not in HW_MERGED_INTO), key=lambda kv: kv[1])
     for (a, da), (b, db) in zip(in_order, in_order[1:]):
         between = [x for x in days if da < x <= db]
         assert len(between) > 1, (
             f"HW{a:02d} ({da}) and HW{b:02d} ({db}) are due on consecutive "
             f"class days")
     assert sorted(hw_due) == list(range(1, 14)), "expected HW01..HW13"
-    assert all(hw_due[i] < hw_due[i + 1] for i in range(1, 13)), (
+    assert all(da < db for (_a, da), (_b, db) in zip(in_order, in_order[1:])), (
         "HW due dates out of order")
 
     # HW Due labels by date (TERM.due_on, append semantics). A graced set is
@@ -656,7 +670,10 @@ def build(outpath):
     # which one is the deadline (Due vs Cut-off).
     hw_labels = []
     for hw, due, _through, chapters, _covers, _problems in HWS:
-        label = f"HW{hw:02d} ({ch_label(chapters)})"
+        if hw in HW_MERGED_INTO:
+            continue                    # no work of its own: its partner's label names both
+        both = "".join(f"+{m:02d}" for m, into in sorted(HW_MERGED_INTO.items()) if into == hw)
+        label = f"HW{hw:02d}{both} ({ch_label(chapters)})"
         for d in [due] + ([HW_GRACE[hw]] if hw in HW_GRACE else []):
             hw_labels.append((d, label))
     due_on = TERM.due_on(hw_labels, EXTRA_DUE.items())
@@ -670,7 +687,7 @@ def build(outpath):
     rows = TERM.schedule_rows(
         days, seq, NO_CLASS, PCCI, due_on, ncols=len(headers),
         extra=lambda r: (r["extra"][0] if r["extra"] else "",),   # the prerequisites
-        off_day_topic="Reading period",
+        off_day_topic="No class meeting",    # HW13, Tue Dec 15, the last day of Smith classes (2026-11-30)
         final=("Final exam period Dec 19-22 (self-scheduled)",
                "Final (Ch 12 required + optional grade-replacement)"))
 
