@@ -1,0 +1,1481 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tides, how do they work?</title>
+<style>
+  :root { --ink: #1f2937; --mute: #6b7280; --rule: #e5e7eb; --paper: #fdfdfb; --accent: #2563eb;
+          --moon: #0072B2; --inert: #D55E00; --tid: #009E73; --sea: #56B4E9; --edge: #4A5568; }
+  body { margin: 0; padding: 16px 18px 40px; background: var(--paper); color: var(--ink);
+         font: 16px/1.5 -apple-system, "Helvetica Neue", Arial, sans-serif; }
+  main { max-width: 1060px; margin: 0 auto; }
+  h1 { font-size: 24px; margin: 0 0 2px; font-weight: 600; }
+  h2 { font-size: 19px; margin: 26px 0 6px; font-weight: 600; border-top: 1px solid var(--rule); padding-top: 14px; }
+  h3 { font-size: 16px; margin: 0 0 6px; font-weight: 600; }
+  p { margin: 6px 0; max-width: 62em; }
+  .sub { color: var(--mute); margin: 0 0 8px; font-size: 14px; }
+  .pair { display: flex; gap: 18px; flex-wrap: wrap; justify-content: center; align-items: flex-start; }
+  .pane { flex: 1 1 420px; max-width: 520px; }
+  .pair img { flex: 1 1 380px; max-width: 470px; width: 100%; height: auto; }
+  svg.diagram, canvas { display: block; width: 100%; height: auto; background: #fff; border: 1px solid var(--rule); border-radius: 8px; }
+  .controls { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; margin: 10px 0 4px; font-size: 15px; }
+  .controls input[type=range] { flex: 1 1 220px; }
+  button { font: inherit; font-size: 15px; padding: 6px 16px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; cursor: pointer; }
+  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .readout { font-variant-numeric: tabular-nums; font-size: 15px; margin: 6px 0; }
+  .readout b { font-weight: 600; }
+  ul.steps { margin: 6px 0 0; padding-left: 22px; }
+  ul.steps li { margin: 3px 0; }
+  .box { border: 1px solid #9ca3af; background: #fafafa; border-radius: 6px; padding: 6px 10px; font-size: 13px; margin-top: 10px; }
+  .formula { text-align: center; font-size: 16px; margin: 12px 0 6px; font-family: "Times New Roman", Times, serif; }
+  a { color: #4338ca; }
+  .eq { text-align: center; font-size: 16px; margin: 12px 0 6px; }
+  .foot { color: var(--mute); font-size: 13px; margin-top: 18px; }
+  label { white-space: nowrap; }
+  .spooky { display: inline-block; position: relative; font-family: "Creepster", "Chalkduster", fantasy; font-size: 2.6em; line-height: 1.1;
+    letter-spacing: 2px; color: #ff9a1f; padding: 0 6px; margin-bottom: 0.35em;
+    text-shadow: 0 0 8px #7b2cbf, 0 0 22px #3c096c, 2px 3px 0 #12081f, 3px 7px 6px rgba(18, 8, 31, 0.55);
+    animation: flicker 7s ease-in-out infinite; }
+  .spooky .l { display: inline-block; transform-origin: 50% 0; animation: sway 3.1s ease-in-out infinite;
+    animation-delay: calc(var(--i) * -0.43s); }
+  .spooky .l:nth-child(3n) { animation-duration: 2.3s; }
+  .spooky .l:nth-child(4n+1) { animation-name: sway2; animation-duration: 3.9s; }
+  .spooky .d { position: absolute; top: 80%; width: 0.055em; height: calc(var(--len) * 0.7); pointer-events: none;
+    background: linear-gradient(to bottom, rgba(74, 0, 0, 0.9), #7d0000 60%, #a50b0b); border-radius: 0 0 50% 50%;
+    animation: ooze var(--t) linear var(--d) infinite; }
+  .spooky .d::after { content: ""; position: absolute; left: 50%; bottom: -0.11em; width: 0.15em; height: 0.2em;
+    border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; transform: translateX(-50%);
+    background: radial-gradient(circle at 34% 34%, #ffb3b3 0 5%, #d11a1a 14%, #9a0000 45%, #5a0000 80%, #2e0000);
+    box-shadow: 0 1px 2px rgba(30, 0, 0, 0.55);
+    animation: bead var(--t) cubic-bezier(0.55, 0, 1, 0.45) var(--d) infinite; }
+  @keyframes sway {
+    0%, 100% { transform: rotate(-5deg) translateY(0); }
+    50% { transform: rotate(4deg) translateY(2px); }
+  }
+  @keyframes sway2 {
+    0%, 100% { transform: rotate(3deg) translateY(3px) scaleY(1.06); }
+    50% { transform: rotate(-6deg) translateY(-1px) scaleY(0.96); }
+  }
+  @keyframes flicker {
+    0%, 100% { opacity: 1; transform: translateX(0); }
+    45% { opacity: 0.6; transform: translateX(0); }
+    86% { opacity: 0.97; transform: translateX(0); }
+    88% { transform: translateX(-3px) skewX(-6deg); }
+    90% { transform: translateX(3px) skewX(5deg); }
+    92% { transform: translateX(-1px); }
+    94% { transform: translateX(0); }
+  }
+  @keyframes ooze {
+    0% { height: 0; opacity: 1; }
+    62% { height: var(--len); opacity: 1; }
+    74% { height: var(--len); opacity: 1; }
+    100% { height: calc(var(--len) * 0.55); opacity: 0; }
+  }
+  @keyframes bead {
+    0% { transform: translateX(-50%) scale(0.35); opacity: 1; }
+    62% { transform: translateX(-50%) scale(1); opacity: 1; }
+    74% { transform: translateX(-50%) scale(1.1, 1.2); opacity: 1; }
+    97% { transform: translate(-50%, 1.5em) scale(0.85, 1.35); opacity: 1; }
+    100% { transform: translate(-50%, 1.55em) scale(0.85, 1.35); opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { .spooky, .spooky .l, .spooky .d, .spooky .d::after { animation: none; } }
+  .figcap { text-align: center; font-size: 13px; font-weight: 600; color: var(--mute); margin: 10px 0 4px; }
+  .fignum, .figsame { scroll-margin-top: 12px; }
+  .katex-display { max-width: 100%; overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+  .sr-only { user-select: none; position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Creepster&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body, {delimiters: [{left: '\\[', right: '\\]', display: true}, {left: '\\(', right: '\\)', display: false}]})"></script>
+</head>
+<body>
+<main>
+<h1>Tides, how do they work?</h1>
+<p class="sub">Taylor<sup><a href="#fn1" id="fr1">1</a></sup> Section 9.2 with some extra notes on what things look like from inertial reference frames, some notes on membrane biophysics, and some cute animations and figures</p>
+<p class="sub">This is best read on a laptop, as the animations may be too small on a phone. A note on AI: I'm good at physics, but way less good at HTML and JavaScript these days. So I definitely iterated on this with Claude.</p>
+
+<!-- ======================================================== 1 -->
+<p>As we discussed, there's a right way to think about tides and a wrong way. The unfortunate thing is just how seemingly logical the wrong way is. The class voted to do the wrong way first, so let's go.</p>
+<h2>1. The wrong way</h2>
+<p>Here's the Earth, with the ocean, all alone in space by itself:</p>
+<div class="figcap"><span class="fignum" id="fig-earth"></span></div>
+<svg class="diagram" style="max-width:480px;margin:0 auto" viewBox="0 40 450 205" role="img" aria-label="The Earth from above the North Pole, covered by an ocean of the same depth everywhere. No Moon.">
+  <circle cx="250" cy="130" r="72" fill="#cfe8f7" stroke="#56B4E9" stroke-width="2.5"/>
+  <circle cx="250" cy="130" r="60" fill="#E8EEF4" stroke="#4A5568" stroke-width="1.5"/>
+  <text x="250" y="135" text-anchor="middle" font-size="14">Earth</text>
+  <text x="160" y="70" text-anchor="middle" font-size="14" fill="#2b7bb0">ocean</text>
+  <text x="440" y="236" text-anchor="end" font-size="12" fill="#6b7280">ocean depth hugely exaggerated</text>
+</svg>
+<p>And here's what happens when we add the Moon: the Moon pulls the ocean toward it, so the ocean bulges toward the Moon:</p>
+<div class="figcap"><span class="fignum" id="fig-onebulge"></span></div>
+<svg class="diagram" style="max-width:480px;margin:0 auto" viewBox="0 40 450 205" role="img" aria-label="The Earth from above the North Pole with the Moon to the left: the whole ocean is shifted toward the Moon, one bulge.">
+  <circle cx="240" cy="130" r="72" fill="#cfe8f7" stroke="#56B4E9" stroke-width="2.5"/>
+  <circle cx="250" cy="130" r="60" fill="#E8EEF4" stroke="#4A5568" stroke-width="1.5"/>
+  <circle cx="60" cy="130" r="13" fill="#BDBDBD" stroke="#4A5568" stroke-width="1.3"/>
+  <text x="60" y="162" text-anchor="middle" font-size="14">Moon</text>
+  <text x="250" y="135" text-anchor="middle" font-size="14">Earth</text>
+  <circle cx="190" cy="130" r="3.5" fill="#1f2937"/>
+  <text x="204" y="135" text-anchor="middle" font-size="14" font-weight="bold">P</text>
+  <circle cx="310" cy="130" r="3.5" fill="#1f2937"/>
+  <text x="296" y="135" text-anchor="middle" font-size="14" font-weight="bold">R</text>
+  <circle cx="250" cy="70" r="3.5" fill="#1f2937"/>
+  <text x="250" y="88" text-anchor="middle" font-size="14" font-weight="bold">Q</text>
+  <circle cx="250" cy="190" r="3.5" fill="#1f2937"/>
+  <text x="250" y="182" text-anchor="middle" font-size="14" font-weight="bold">S</text>
+  <text x="160" y="70" text-anchor="middle" font-size="14" fill="#2b7bb0">ocean</text>
+  <text x="440" y="236" text-anchor="end" font-size="12" fill="#6b7280">after Taylor's Fig. 9.2(a); ocean height hugely exaggerated</text>
+</svg>
+
+<p>This seems perfectly reasonable. But we can see that it's wrong pretty quickly. <b>First</b>, let's think about how big the tides are under this model.</p>
+<div style="display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start">
+<div style="flex:1 1 440px;min-width:0">
+<p>Measure
+  \(x\) from the Earth's center along the Earth-Moon line, positive away from the Moon, and let \(h\) be the height of
+  the sea surface above its level with no Moon at all. We'll call the point facing the Moon P, the far
+  point R, and the two points halfway between them Q (top) and S (bottom).</p>
+<ul class="steps">
+  <li>Across the Earth, the Moon's pull on each kilogram of water is nearly the same everywhere: about
+    \(A = G M_\text{m}/d_\text{o}^2 = 3.33\times10^{-5}\ \text{m/s}^2\), toward the Moon (the \(-x\) direction).
+    \(M_\text{m}\) is the Moon's mass and \(d_\text{o}\) is the distance from the Moon's center to the Earth's center. \(R_\text{e} = 6370\ \text{km}\) is the Earth's radius.</li>
+  <li>A uniform pull \(A\) in the \(-x\) direction has potential energy \(+Ax\) per kilogram (check:
+    \(-dU/dx = -A\)). Near the surface, the Earth's gravity has potential energy \(gh\) per kilogram.</li>
+  <li>Still water has a surface of constant potential energy. If it didn't, the still water's shape wouldn't be in
+    equilibrium: one part of it would effectively see a "downhill" direction, and it would flow that way. So not
+    flowing means constant potential energy. This is similar to the arguments intro textbooks make about net forces
+    in still fluids.</li>
+  <li>Together those say \(g\,h + A\,x = \text{constant}\) on the sea surface, so \(h = -(A/g)\,x + \text{constant}\). We measure \(h\) from the sea level with no Moon. Adding the Moon into our picture doesn't add or remove water, so wherever the sea rises, it has to fall somewhere else. That means \(h\) must average to zero over the Earth. The \(-(A/g)\,x\) part already does. A leftover constant would raise the sea
+    everywhere at once, so the constant is zero (the second line of the equation below).</li>
+</ul>
+</div>
+<div style="flex:0 1 420px">
+  <div class="figcap"><span class="fignum" id="fig-wrong"></span></div>
+  <svg class="diagram" viewBox="0 0 420 300" role="img" aria-label="The Earth with the x axis pointing away from the Moon. Dashed circle: sea level with no Moon. Solid circle: the sea surface with the Earth held fixed, shifted toward the Moon, 22 m above the dashed level at P and 22 m below it at R.">
+    <circle cx="228" cy="150" r="84" fill="#cfe8f7" stroke="#56B4E9" stroke-width="2.5"/>
+    <circle cx="240" cy="150" r="70" fill="#E8EEF4" stroke="#4A5568" stroke-width="1.5"/>
+    <circle cx="240" cy="150" r="84" fill="none" stroke="#1f2937" stroke-width="1.2" stroke-dasharray="4 4"/>
+    <!-- x axis, away from the Moon -->
+    <line x1="240" y1="150" x2="398" y2="150" stroke="#6b7280" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#hg)"/>
+    <text x="404" y="155" font-size="16" font-style="italic" fill="#6b7280">x</text>
+    <circle cx="240" cy="150" r="3.5" fill="#1f2937"/>
+    <text x="234" y="170" font-size="15" font-weight="bold" text-anchor="end">O</text>
+    <!-- the uniform pull -->
+    <line x1="170" y1="30" x2="128" y2="30" stroke="#0072B2" stroke-width="3" marker-end="url(#tb)"/>
+    <line x1="250" y1="30" x2="208" y2="30" stroke="#0072B2" stroke-width="3" marker-end="url(#tb)"/>
+    <line x1="330" y1="30" x2="288" y2="30" stroke="#0072B2" stroke-width="3" marker-end="url(#tb)"/>
+    <text x="340" y="35" font-size="15" fill="#0072B2">pull <tspan font-style="italic">A</tspan></text>
+    <circle cx="28" cy="150" r="13" fill="#BDBDBD" stroke="#4A5568" stroke-width="1.3"/>
+    <text x="28" y="182" text-anchor="middle" font-size="15">Moon</text>
+    <!-- P, Q, R, S on the Earth -->
+    <circle cx="170" cy="150" r="3.5" fill="#1f2937"/><text x="183" y="155" text-anchor="middle" font-size="15" font-weight="bold">P</text>
+    <circle cx="310" cy="150" r="3.5" fill="#1f2937"/><text x="297" y="145" text-anchor="middle" font-size="15" font-weight="bold">R</text>
+    <circle cx="240" cy="80" r="3.5" fill="#1f2937"/><text x="240" y="98" text-anchor="middle" font-size="15" font-weight="bold">Q</text>
+    <circle cx="240" cy="220" r="3.5" fill="#1f2937"/><text x="240" y="212" text-anchor="middle" font-size="15" font-weight="bold">S</text>
+    <!-- h at P and at R -->
+    <path d="M118.0,197.0 Q140.1,183.2 147.0,166.4" fill="none" stroke="#6b7280" stroke-width="1.2"/><path d="M150.0,159.0 L150.2,167.7 L143.7,165.1 Z" fill="#6b7280"/>
+    <text x="72" y="212" font-size="15"><tspan font-style="italic">h</tspan><tspan font-size="10" dy="4">P</tspan><tspan dy="-4"> = +22 m</tspan></text>
+    <path d="M342.0,197.0 Q323.2,182.3 319.8,166.8" fill="none" stroke="#6b7280" stroke-width="1.2"/><path d="M318.0,159.0 L323.2,166.0 L316.3,167.6 Z" fill="#6b7280"/>
+    <text x="318" y="212" font-size="15"><tspan font-style="italic">h</tspan><tspan font-size="10" dy="4">R</tspan><tspan dy="-4"> = -22 m</tspan></text>
+    <!-- key -->
+    <line x1="60" y1="262" x2="92" y2="262" stroke="#1f2937" stroke-width="1.2" stroke-dasharray="4 4"/>
+    <text x="100" y="267" font-size="13">sea level with no Moon (<tspan font-style="italic">h</tspan> = 0)</text>
+    <line x1="60" y1="284" x2="92" y2="284" stroke="#56B4E9" stroke-width="2.5"/>
+    <text x="100" y="289" font-size="13">sea surface, Earth held fixed (hugely exaggerated)</text>
+  </svg>
+</div>
+</div>
+<div class="formula">\[
+\begin{aligned}
+g\,h + A\,x &= \text{constant} && \text{(the sea surface)}\\
+h &= -\frac{A}{g}\,x && (\text{constant} = 0)\\
+h_\text{P} &= +\frac{A}{g}R_\text{e} && (\text{at point P, }x = -R_\text{e})\\
+h_\text{R} &= -\frac{A}{g}R_\text{e} && (\text{at point R, }x = +R_\text{e})
+\end{aligned}
+\]</div>
+<div class="formula">\[ \frac{A}{g}R_\text{e} = \frac{3.33\times10^{-5}\ \text{m/s}^2}{9.8\ \text{m/s}^2}\times 6370\ \text{km} \approx 21.6\ \text{m} \approx 22\ \text{m} \]</div>
+<p>So the whole ocean would shift about 22 m toward the Moon.<sup><a href="#fn2" id="fr2">2</a></sup> That gives us an ocean that is about 43 m (2 x 21.6 m) higher at P than at R! Meanwhile, the real
+  tide out in the open ocean is about <i>half a meter</i>.</p>
+
+<p><b>Second</b>, we'd only have one tide a day! Look at <a class="figref" href="#fig-onebulge"></a>, and allow the Earth to spin about its axis (which points out of the page: we are looking down on the North Pole). As the Earth spins once a day, a person fixed on the Earth would get one high tide and one low a day, not the observed two of each.</p>
+
+<p>OK, so it's empirically wrong. But <b>what's wrong with the physics?</b> Actually, that's pretty straightforward. In this picture, we presumed that the Earth is held fixed by some mysterious external force. But, of course, no celestial hand is holding the Earth fixed. The Moon pulls on
+  the Earth too, and so the Earth falls toward the Moon along with its ocean.</p>
+
+<!-- ======================================================== 2 -->
+<h2>2. The right way</h2>
+<p>It turns out that getting a better model of the physics isn't hard. We just
+  have to start small and build it up in what should seem like a pretty standard
+  set of physics arguments.
+</p>
+<div class="box">As we develop the right physics, we'll simplify things a bit by ignoring the Earth's spin about its own
+  axis. We'll come back to that in section 4.</div>
+<p>We'll start with our basic objects: the Moon, the Earth, and the ocean. We'll consider the forces on a small droplet of water in the ocean.</p>
+
+<div class="pair">
+  <div class="pane">
+    <div class="figcap"><span class="fignum" id="fig-droplet"></span>: A droplet of water and the Moon</div>
+    <svg class="diagram" viewBox="0 0 520 340" role="img" aria-label="Taylor's Fig. 9.3: the Moon, the Earth with center O and x and y axes, and a droplet of water of mass m just above the Earth's surface; vectors d_o from the Moon to O, d from the Moon to m, and r from O to m.">
+      <defs>
+        <marker id="hd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#1f2937"/>
+        </marker>
+        <marker id="hb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#0072B2"/>
+        </marker>
+        <marker id="hb5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#0072B2"/>
+        </marker>
+        <marker id="hg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#6b7280"/>
+        </marker>
+        <marker id="tb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="3.5" markerHeight="3.5" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#0072B2"/>
+        </marker>
+        <marker id="to" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="3.5" markerHeight="3.5" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#D55E00"/>
+        </marker>
+        <marker id="tg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="3.5" markerHeight="3.5" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#009E73"/>
+        </marker>
+      </defs>
+      <!-- Taylor Fig. 9.3. Moon at (70,215); Earth center O at (370,215), radius 100;
+           droplet m a little above the surface: radius 115 at 118 deg, (316, 113.5) -->
+      <circle cx="370" cy="215" r="100" fill="#E8EEF4" stroke="#4A5568" stroke-width="1.5"/>
+      <!-- x and y axes through O (x points away from the Moon) -->
+      <line x1="370" y1="215" x2="492" y2="215" stroke="#6b7280" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#hg)"/>
+      <text x="500" y="220" font-size="16" font-style="italic" fill="#6b7280">x</text>
+      <line x1="370" y1="215" x2="370" y2="34" stroke="#6b7280" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#hg)"/>
+      <text x="378" y="38" font-size="16" font-style="italic" fill="#6b7280">y</text>
+      <circle cx="70" cy="215" r="26" fill="#BDBDBD" stroke="#4A5568" stroke-width="1.5"/>
+      <text x="70" y="261" text-anchor="middle" font-size="15">Moon, M<tspan font-size="11" dy="4">m</tspan></text>
+      <!-- d_o: Moon -> O -->
+      <line x1="70" y1="215" x2="366" y2="215" stroke="#1f2937" stroke-width="2" marker-end="url(#hd)"/>
+      <foreignObject x="175" y="221" width="80" height="32"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:16px;line-height:32px;color:#1f2937">\(\overrightharpoon{\mathbf{d}}_\text{o}\)</div></foreignObject>
+      <!-- d: Moon -> m -->
+      <line x1="70" y1="215" x2="309.5" y2="116.2" stroke="#1f2937" stroke-width="2" marker-end="url(#hd)"/>
+      <foreignObject x="142" y="132" width="80" height="32"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:16px;line-height:32px;color:#1f2937">\(\overrightharpoon{\mathbf{d}}\)</div></foreignObject>
+      <!-- r: O -> m -->
+      <line x1="370" y1="215" x2="319.3" y2="119.7" stroke="#1f2937" stroke-width="2" marker-end="url(#hd)"/>
+      <foreignObject x="316" y="147" width="80" height="32"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:16px;line-height:32px;color:#1f2937">\(\overrightharpoon{\mathbf{r}}\)</div></foreignObject>
+      <!-- the Moon's pull on m, along -d (drawn beside d) -->
+      <line x1="311" y1="101.5" x2="244.4" y2="129" stroke="#0072B2" stroke-width="3" marker-end="url(#hb5)"/>
+      <foreignObject x="210" y="70" width="80" height="32"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:16px;line-height:32px;color:#0072B2">\(\overrightharpoon{\mathbf{F}}_\text{moon}\)</div></foreignObject>
+      <!-- droplet and center -->
+      <circle cx="316" cy="113.5" r="6" fill="#56B4E9" stroke="#4A5568"/>
+      <text x="327" y="104" font-size="17" font-style="italic">m</text>
+      <circle cx="370" cy="215" r="3.5" fill="#1f2937"/>
+      <text x="378" y="235" font-size="15" font-weight="bold">O</text>
+      <text x="370" y="268" text-anchor="middle" font-size="15">Earth, M<tspan font-size="11" dy="4">e</tspan></text>
+      <text x="512" y="332" text-anchor="end" font-size="12" fill="#6b7280">after Taylor's Fig. 9.3; not to scale</text>
+    </svg>
+  </div>
+  <div class="pane" style="align-self:center">
+    <p>The Moon's pull on the droplet is</p>
+    <div class="formula">
+      \[ {\color{#0072B2}\overrightharpoon{\mathbf{F}}_\text{moon}} = -\frac{G M_\text{m}\, m}{d^2}\,\hat{\mathbf{d}} \]
+    </div>
+    <p>\(\overrightharpoon{\mathbf{r}}\) is the position of the droplet <i>m</i>, near the Earth's surface, relative to the Earth's center O,
+      \(\overrightharpoon{\mathbf{d}}\) is its position relative to the Moon, and \(\overrightharpoon{\mathbf{d}}_\text{o}\) is the position of
+      the Earth's center relative to the Moon. \(\hat{\mathbf{d}}\), the unit vector along \(\overrightharpoon{\mathbf{d}}\), points from the Moon to <i>m</i>, so the minus sign
+      makes the pull point toward the Moon.</p>
+  </div>
+</div>
+
+<p>Taylor does this quite nicely in the frame that moves with the Earth's center, without turning. We'll call this frame <b>the Earth's frame</b>.
+  That frame has the acceleration of the Earth's center, \(\overrightharpoon{\mathbf{A}} = -G M_\text{m}\,\hat{\mathbf{d}}_\text{o}/d_\text{o}^2\), which points toward the Moon (\(\hat{\mathbf{d}}_\text{o}\) is the unit vector from the Moon to O),
+  so it is <i>non-inertial</i>. In it, Newton's second law for the droplet is (Taylor's 9.10 and 9.11)</p>
+<div class="formula">\[
+\begin{aligned}
+m\overrightharpoon{\ddot{\mathbf{r}}} &= \overrightharpoon{\mathbf{F}} {\color{#D55E00}{}- m\overrightharpoon{\mathbf{A}}}\\
+ &= \left( m\overrightharpoon{\mathbf{g}} \;{\color{#0072B2}-\,G M_\text{m}\, m\,\frac{\hat{\mathbf{d}}}{d^2}} + \overrightharpoon{\mathbf{F}}_\text{ng} \right) {\color{#D55E00}+\; G M_\text{m}\, m\,\frac{\hat{\mathbf{d}}_\text{o}}{d_\text{o}^2}}
+\end{aligned}
+\]</div>
+<p>The real forces \(\overrightharpoon{\mathbf{F}}\) on the droplet are in the parentheses: the Earth's pull \(m\overrightharpoon{\mathbf{g}}\), the Moon's pull \({\color{#0072B2}\overrightharpoon{\mathbf{F}}_\text{moon}}\), and the net non-gravitational force \(\overrightharpoon{\mathbf{F}}_\text{ng}\) (for example, the buoyant force on a droplet of sea water). The last term is the inertial force \({\color{#D55E00}-m\overrightharpoon{\mathbf{A}}}\).<sup><a href="#fn3" id="fr3">3</a></sup> It is the same for every droplet, and it points away from the Moon. If we combine the two terms that involve \(M_\text{m}\),</p>
+<div class="eq">\[ {\color{#0072B2}\overrightharpoon{\mathbf{F}}_\text{moon}} + {\color{#D55E00}(-m\overrightharpoon{\mathbf{A}})} = {\color{#009E73}\overrightharpoon{\mathbf{F}}_\text{tid}} \]</div>
+<p>Newton's second law becomes</p>
+<div class="formula">\[ m\overrightharpoon{\ddot{\mathbf{r}}} = m\overrightharpoon{\mathbf{g}} + {\color{#009E73}\overrightharpoon{\mathbf{F}}_\text{tid}} + \overrightharpoon{\mathbf{F}}_\text{ng} \]</div>
+<p>where the tidal force (Taylor's 9.12)</p>
+<div class="formula">\[ {\color{#009E73}\overrightharpoon{\mathbf{F}}_\text{tid}} = -G M_\text{m}\, m \left( \frac{\hat{\mathbf{d}}}{d^2} - \frac{\hat{\mathbf{d}}_\text{o}}{d_\text{o}^2} \right) \]</div>
+<p>is the Moon's actual pull on \(m\) minus the pull \(m\) would feel at the Earth's center.</p>
+
+<p>That was one droplet. Now let's look at points all the way around the Earth:</p>
+<div class="pair">
+  <div class="pane">
+    <div class="figcap"><span class="fignum" id="fig-tidalpoints"></span>: The tidal force at points around the Earth</div>
+    <svg class="diagram" viewBox="0 0 520 340" role="img" aria-label="A version of Taylor's Fig. 9.4: the Earth with x and y axes through its center O and the Moon to the left. At each of eight points around the Earth, the Moon's pull (blue), the inertial force minus m A (orange, the same everywhere) and their sum, the tidal force (green), which points outward at P and R and inward at Q and S. At O the pull and the inertial force cancel.">
+      <circle cx="330" cy="180" r="80" fill="#E8EEF4" stroke="#4A5568" stroke-width="1.5"/>
+      <line x1="330" y1="180" x2="492" y2="180" stroke="#6b7280" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#hg)"/>
+      <text x="500" y="185" font-size="16" font-style="italic" fill="#6b7280">x</text>
+      <line x1="330" y1="180" x2="330" y2="34" stroke="#6b7280" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#hg)"/>
+      <text x="338" y="38" font-size="16" font-style="italic" fill="#6b7280">y</text>
+      <circle id="t94-moon" cx="38" cy="180" r="20" fill="#BDBDBD" stroke="#4A5568" stroke-width="1.5"/>
+      <text id="t94-moonlab" x="38" y="218" text-anchor="middle" font-size="15">Moon</text>
+      <text id="t94-break" x="76" y="186" text-anchor="middle" font-size="18" font-weight="bold" fill="#4A5568">//</text>
+      <!-- at O the pull and the inertial force cancel (drawn a little above O) -->
+      <line x1="330" y1="176" x2="330" y2="152" stroke="#1f2937" stroke-width="0.8" stroke-dasharray="2 2"/>
+      <line x1="330" y1="152" x2="268" y2="152" stroke="#0072B2" stroke-width="4" opacity="0.75" marker-end="url(#tb)"/>
+      <line x1="330" y1="152" x2="392" y2="152" stroke="#D55E00" stroke-width="4" opacity="0.75" marker-end="url(#to)"/>
+      <text x="324" y="170" text-anchor="end" font-size="13" stroke="#E8EEF4" stroke-width="4" paint-order="stroke">cancel at O</text>
+      <line id="t94-0-b" stroke="#0072B2" stroke-width="4" opacity="0.75" marker-end="url(#tb)"/>
+      <line id="t94-0-o" stroke="#D55E00" stroke-width="4" opacity="0.75" marker-end="url(#to)"/>
+      <line id="t94-1-b" stroke="#0072B2" stroke-width="4" opacity="0.75" marker-end="url(#tb)"/>
+      <line id="t94-1-o" stroke="#D55E00" stroke-width="4" opacity="0.75" marker-end="url(#to)"/>
+      <line id="t94-2-b" stroke="#0072B2" stroke-width="4" opacity="0.75" marker-end="url(#tb)"/>
+      <line id="t94-2-o" stroke="#D55E00" stroke-width="4" opacity="0.75" marker-end="url(#to)"/>
+      <line id="t94-3-b" stroke="#0072B2" stroke-width="4" opacity="0.75" marker-end="url(#tb)"/>
+      <line id="t94-3-o" stroke="#D55E00" stroke-width="4" opacity="0.75" marker-end="url(#to)"/>
+      <line id="t94-4-b" stroke="#0072B2" stroke-width="4" opacity="0.75" marker-end="url(#tb)"/>
+      <line id="t94-4-o" stroke="#D55E00" stroke-width="4" opacity="0.75" marker-end="url(#to)"/>
+      <line id="t94-5-b" stroke="#0072B2" stroke-width="4" opacity="0.75" marker-end="url(#tb)"/>
+      <line id="t94-5-o" stroke="#D55E00" stroke-width="4" opacity="0.75" marker-end="url(#to)"/>
+      <line id="t94-6-b" stroke="#0072B2" stroke-width="4" opacity="0.75" marker-end="url(#tb)"/>
+      <line id="t94-6-o" stroke="#D55E00" stroke-width="4" opacity="0.75" marker-end="url(#to)"/>
+      <line id="t94-7-b" stroke="#0072B2" stroke-width="4" opacity="0.75" marker-end="url(#tb)"/>
+      <line id="t94-7-o" stroke="#D55E00" stroke-width="4" opacity="0.75" marker-end="url(#to)"/>
+      <line id="t94-0-g" stroke="#009E73" stroke-width="3.5" marker-end="url(#tg)"/>
+      <line id="t94-1-g" stroke="#009E73" stroke-width="3.5" marker-end="url(#tg)"/>
+      <line id="t94-2-g" stroke="#009E73" stroke-width="3.5" marker-end="url(#tg)"/>
+      <line id="t94-3-g" stroke="#009E73" stroke-width="3.5" marker-end="url(#tg)"/>
+      <line id="t94-4-g" stroke="#009E73" stroke-width="3.5" marker-end="url(#tg)"/>
+      <line id="t94-5-g" stroke="#009E73" stroke-width="3.5" marker-end="url(#tg)"/>
+      <line id="t94-6-g" stroke="#009E73" stroke-width="3.5" marker-end="url(#tg)"/>
+      <line id="t94-7-g" stroke="#009E73" stroke-width="3.5" marker-end="url(#tg)"/>
+      <circle cx="410.0" cy="180.0" r="4.5" fill="#56B4E9" stroke="#4A5568"/>
+      <circle cx="386.6" cy="123.4" r="4.5" fill="#56B4E9" stroke="#4A5568"/>
+      <circle cx="330.0" cy="100.0" r="4.5" fill="#56B4E9" stroke="#4A5568"/>
+      <circle cx="273.4" cy="123.4" r="4.5" fill="#56B4E9" stroke="#4A5568"/>
+      <circle cx="250.0" cy="180.0" r="4.5" fill="#56B4E9" stroke="#4A5568"/>
+      <circle cx="273.4" cy="236.6" r="4.5" fill="#56B4E9" stroke="#4A5568"/>
+      <circle cx="330.0" cy="260.0" r="4.5" fill="#56B4E9" stroke="#4A5568"/>
+      <circle cx="386.6" cy="236.6" r="4.5" fill="#56B4E9" stroke="#4A5568"/>
+      <text x="242" y="206" text-anchor="middle" font-size="15" font-weight="bold">P</text>
+      <text x="422" y="168" text-anchor="middle" font-size="15" font-weight="bold">R</text>
+      <text x="345" y="91" text-anchor="middle" font-size="15" font-weight="bold">Q</text>
+      <text x="345" y="281" text-anchor="middle" font-size="15" font-weight="bold">S</text>
+      <circle cx="330" cy="180" r="3.5" fill="#1f2937"/>
+      <text x="314" y="202" font-size="15" font-weight="bold">O</text>
+      <foreignObject x="150" y="72" width="90" height="32"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:16px;line-height:32px;color:#0072B2">\(\overrightharpoon{\mathbf{F}}_\text{moon}\)</div></foreignObject>
+      <foreignObject x="344" y="52" width="176" height="32"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:left;font-size:15px;line-height:32px;white-space:nowrap;color:#D55E00">\({\color{#D55E00}-m\overrightharpoon{\mathbf{A}}}\): same everywhere</div></foreignObject>
+      <foreignObject id="t94-ftid" x="432" y="186" width="90" height="32"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:16px;line-height:32px;color:#009E73">\(\overrightharpoon{\mathbf{F}}_\text{tid}\)</div></foreignObject>
+      <text x="8" y="332" font-size="12" fill="#6b7280">after Taylor's Fig. 9.4</text>
+      <text id="t94-note" x="512" y="332" text-anchor="end" font-size="12" fill="#6b7280"></text>
+    </svg>
+    <div class="controls">
+      <label for="dist94">Moon distance <i>d</i><sub>o</sub></label>
+      <input id="dist94" type="range" min="3" max="60.3" step="0.1" value="3">
+      <button id="truedist94">true distance</button>
+      <label><input type="checkbox" id="mag94"> magnify the differences</label>
+    </div>
+    <div class="readout" id="readout94"></div>
+  </div>
+  <div class="pane">
+    <p>At each point, the blue arrow is the Moon's pull \({\color{#0072B2}\overrightharpoon{\mathbf{F}}_\text{moon}}\) and the orange
+      arrow is the inertial force \({\color{#D55E00}-m\overrightharpoon{\mathbf{A}}}\), which is the same everywhere. They cancel at O. Everywhere else they do
+      not quite cancel, and what is left is the tidal force \({\color{#009E73}\overrightharpoon{\mathbf{F}}_\text{tid}}\) (green):</p>
+    <ul class="steps">
+      <li>At <b>P</b> the Moon's pull is stronger than at O, so the sum points toward the Moon.</li>
+      <li>At <b>R</b> the pull is weaker than at O, so the sum points away from the Moon.</li>
+      <li>At <b>Q</b> and <b>S</b> the pull is about as strong as at O but tilted toward the Earth-Moon line, so the sum points inward. (With the Moon as close as the slider starts, the green arrows there also lean visibly away from the Moon. At the true distance that lean is only about 1.4 degrees.)</li>
+    </ul>
+    <p>Play with the figure a bit. Drag the slider out to the Moon's true distance, about \(60\,R_\text{e}\) (or click "true distance"). For illustrative purposes, we cheat a bit in the visualization: we rescale the arrows at each distance so that
+      \({\color{#D55E00}-m\overrightharpoon{\mathbf{A}}}\) is always drawn the same length. At the true Earth-Moon distance, the arrows become nearly horizontal, and
+      the tidal force shrinks to a few percent of the Moon's pull, too small to see (its size is in the readout below the figure; compared with the droplet's weight \(mg\), it's about one part in 10 million).</p>
+    <p>Tick "magnify the differences" to see the tidal force. Each pull's difference from the pull at O is then drawn larger, by
+      the factor shown in the figure, so the three arrows at each point still add up. The factor grows as we move the Moon out, from x 1 at \(3\,R_\text{e}\) (no change at all) to about x 20 at the true distance.</p>
+  </div>
+</div>
+
+<p>We can sum all of that up by making a picture just of the tidal force:</p>
+<div class="figcap"><span class="fignum" id="fig-tidal"></span></div>
+<svg class="diagram" viewBox="0 0 520 362" style="max-width:470px;margin:0 auto" role="img" aria-label="The tidal force alone, in the Earth's frame: green arrows at eight points around the Earth, outward at P and R and inward at Q and S, with the two-bulge sea level drawn in blue. The Moon is to the left.">
+  <text x="14" y="26" font-size="16" font-weight="bold">the Earth's frame</text>
+  <text x="506" y="24" text-anchor="end" font-size="13">outward at P and R</text><text x="506" y="41" text-anchor="end" font-size="13">inward at Q and S</text>
+  <circle cx="300" cy="158" r="80" fill="#E8EEF4" stroke="#4A5568" stroke-width="1.5"/>
+  <polygon points="385.4,158.0 385.3,153.5 384.9,149.1 384.2,144.7 383.2,140.3 382.0,136.0 380.6,131.8 378.8,127.7 376.9,123.8 374.7,119.9 372.3,116.2 369.8,112.7 367.0,109.3 364.0,106.1 360.9,103.1 357.7,100.3 354.3,97.7 350.8,95.3 347.2,93.0 343.5,91.0 339.7,89.2 335.9,87.5 332.0,86.1 328.1,84.8 324.1,83.7 320.1,82.8 316.1,82.1 312.1,81.6 308.1,81.2 304.0,81.0 300.0,81.0 296.0,81.1 291.9,81.4 287.9,81.8 283.9,82.4 280.0,83.2 276.0,84.2 272.1,85.3 268.2,86.5 264.3,88.0 260.5,89.6 256.8,91.4 253.1,93.4 249.4,95.6 245.9,97.9 242.5,100.5 239.2,103.2 236.0,106.1 232.9,109.3 230.0,112.6 227.3,116.0 224.8,119.7 222.5,123.5 220.4,127.5 218.6,131.6 217.0,135.8 215.7,140.1 214.7,144.5 214.0,149.0 213.5,153.5 213.4,158.0 213.5,162.5 214.0,167.0 214.7,171.5 215.7,175.9 217.0,180.2 218.6,184.4 220.4,188.5 222.5,192.5 224.8,196.3 227.3,200.0 230.0,203.4 232.9,206.7 236.0,209.9 239.2,212.8 242.5,215.5 245.9,218.1 249.4,220.4 253.1,222.6 256.8,224.6 260.5,226.4 264.3,228.0 268.2,229.5 272.1,230.7 276.0,231.8 280.0,232.8 283.9,233.6 287.9,234.2 291.9,234.6 296.0,234.9 300.0,235.0 304.0,235.0 308.1,234.8 312.1,234.4 316.1,233.9 320.1,233.2 324.1,232.3 328.1,231.2 332.0,229.9 335.9,228.5 339.7,226.8 343.5,225.0 347.2,223.0 350.8,220.7 354.3,218.3 357.7,215.7 360.9,212.9 364.0,209.9 367.0,206.7 369.8,203.3 372.3,199.8 374.7,196.1 376.9,192.2 378.8,188.3 380.6,184.2 382.0,180.0 383.2,175.7 384.2,171.3 384.9,166.9 385.3,162.5 385.4,158.0" fill="none" stroke="#56B4E9" stroke-width="3"/>
+  <circle cx="52" cy="158" r="15" fill="#BDBDBD" stroke="#4A5568" stroke-width="1.5"/>
+  <text x="84" y="164" text-anchor="middle" font-size="18" font-weight="bold" fill="#4A5568">//</text>
+  <text x="52" y="192" text-anchor="middle" font-size="14">Moon</text>
+  <line x1="380.0" y1="158.0" x2="425.8" y2="158.0" stroke="#009E73" stroke-width="3.5" marker-end="url(#tg)"/>
+  <line x1="356.6" y1="101.4" x2="391.8" y2="116.6" stroke="#009E73" stroke-width="3.5" marker-end="url(#tg)"/>
+  <line x1="300.0" y1="78.0" x2="304.0" y2="104.0" stroke="#009E73" stroke-width="3.5" marker-end="url(#tg)"/>
+  <line x1="243.4" y1="101.4" x2="204.4" y2="124.6" stroke="#009E73" stroke-width="3.5" marker-end="url(#tg)"/>
+  <line x1="220.0" y1="158.0" x2="158.0" y2="158.0" stroke="#009E73" stroke-width="3.5" marker-end="url(#tg)"/>
+  <line x1="243.4" y1="214.6" x2="204.4" y2="191.4" stroke="#009E73" stroke-width="3.5" marker-end="url(#tg)"/>
+  <line x1="300.0" y1="238.0" x2="304.0" y2="212.0" stroke="#009E73" stroke-width="3.5" marker-end="url(#tg)"/>
+  <line x1="356.6" y1="214.6" x2="391.8" y2="199.4" stroke="#009E73" stroke-width="3.5" marker-end="url(#tg)"/>
+  <circle cx="380.0" cy="158.0" r="4" fill="#56B4E9" stroke="#4A5568" stroke-width="1"/>
+  <circle cx="356.6" cy="101.4" r="4" fill="#56B4E9" stroke="#4A5568" stroke-width="1"/>
+  <circle cx="300.0" cy="78.0" r="4" fill="#56B4E9" stroke="#4A5568" stroke-width="1"/>
+  <circle cx="243.4" cy="101.4" r="4" fill="#56B4E9" stroke="#4A5568" stroke-width="1"/>
+  <circle cx="220.0" cy="158.0" r="4" fill="#56B4E9" stroke="#4A5568" stroke-width="1"/>
+  <circle cx="243.4" cy="214.6" r="4" fill="#56B4E9" stroke="#4A5568" stroke-width="1"/>
+  <circle cx="300.0" cy="238.0" r="4" fill="#56B4E9" stroke="#4A5568" stroke-width="1"/>
+  <circle cx="356.6" cy="214.6" r="4" fill="#56B4E9" stroke="#4A5568" stroke-width="1"/>
+  <circle cx="300" cy="158" r="3" fill="#1f2937"/><text x="308" y="176" font-size="15" font-weight="bold">O</text>
+  <text x="232" y="178" text-anchor="middle" font-size="15" font-weight="bold">P</text>
+  <text x="368" y="178" text-anchor="middle" font-size="15" font-weight="bold">R</text>
+  <text x="314" y="100" text-anchor="middle" font-size="15" font-weight="bold">Q</text>
+  <text x="314" y="226" text-anchor="middle" font-size="15" font-weight="bold">S</text>
+  <foreignObject x="398" y="96" width="80" height="32"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:16px;line-height:32px;color:#009E73">\(\overrightharpoon{\mathbf{F}}_\text{tid}\)</div></foreignObject>
+  <text x="512" y="282" text-anchor="end" font-size="12" fill="#6b7280">Moon not to scale; arrows (not to scale) and sea level are for a Moon 10 <tspan font-style="italic">R</tspan><tspan font-size="9" dy="3">e</tspan><tspan dy="-3"> away</tspan></text>
+  <text x="512" y="299" text-anchor="end" font-size="12" fill="#6b7280">sea height exaggerated x 6060: there, high tide is really 126 m above low tide at P</text>
+  <text x="512" y="316" text-anchor="end" font-size="12" fill="#6b7280">and 110 m at R (the exact pull makes the bulge at P a little bigger; section 3),</text>
+  <text x="512" y="333" text-anchor="end" font-size="12" fill="#6b7280">and 54 cm at the true 60 <tspan font-style="italic">R</tspan><tspan font-size="9" dy="3">e</tspan></text>
+  <text x="8" y="352" font-size="12" fill="#6b7280">after Taylor's Fig. 9.4</text>
+  <path d="M437.0,143.0 Q411.3,136.6 392.9,139.1" fill="none" stroke="#6b7280" stroke-width="1.2"/><path d="M385.0,140.2 L392.5,135.6 L393.4,142.6 Z" fill="#6b7280"/>
+  <text x="441" y="148" font-size="13" fill="#2b7bb0">sea level</text>
+</svg>
+
+<p>How big are the tides with the right physics?
+  We'll repeat the argument from section 1, this time in the Earth's frame. \(x\) and \(h\) keep their meanings from before, and
+  \(y\) is the distance from the Earth-Moon line. In our flat pictures that is just the distance from the \(x\) axis, but on the round Earth it is the distance from that line in any direction around it.</p>
+<div style="display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start">
+<div style="flex:1 1 440px;min-width:0">
+<ul class="steps">
+  <li>The sea surface is again a surface of constant potential energy. In section 1 that was
+    \(g\,h + A\,x = \text{constant}\). Now the Moon's part, together with the inertial force, is the tidal potential energy <span style="white-space:nowrap">\(U_\text{tid}\).</span> That is the energy of a droplet of mass \(m\), and \(g\,h\) is an energy per kilogram, so we divide by \(m\):
+    \[ g\,h + \frac{U_\text{tid}}{m} = \text{constant} \]</li>
+  <li>This time we have a bit more work to do to get the functional form of \(U_\text{tid}\). In the Earth's frame,
+    the Moon's pull and the inertial force \({\color{#D55E00}-m\overrightharpoon{\mathbf{A}}}\) together have the potential energy
+    (Taylor's 9.13)
+    \[ \begin{aligned} U_\text{tid} &= -G M_\text{m}\, m\,\frac{1}{d} \;-\; G M_\text{m}\, m\,\frac{x}{d_\text{o}^2}\\ &= -G M_\text{m}\, m \left( \frac{1}{d} + \frac{x}{d_\text{o}^2} \right) \end{aligned} \]
+    The first term is the Moon's pull. The second gives \({\color{#D55E00}-m\overrightharpoon{\mathbf{A}}}\): a uniform force of size
+    \(mA = G M_\text{m} m/d_\text{o}^2\) in the \(+x\) direction, away from the Moon.</li>
+  <li>Near the Earth, \(x\) and \(y\) are small compared with \(d_\text{o}\), so we expand \(1/d\) to second order in \(x/d_\text{o}\) and \(y/d_\text{o}\) (both at most about 1/60 on the Earth's surface). The Moon is at \(x = -d_\text{o}\), so
+    \[ \begin{aligned}
+    \frac{1}{d} &= \frac{1}{\sqrt{(d_\text{o} + x)^2 + y^2}} = \frac{1}{d_\text{o}}\,(1+\epsilon)^{-1/2}, \qquad \epsilon = \frac{2x}{d_\text{o}} + \frac{x^2 + y^2}{d_\text{o}^2}\\
+    &\approx \frac{1}{d_\text{o}}\left(1 - \frac{\epsilon}{2} + \frac{3\epsilon^2}{8}\right)
+    \end{aligned} \]
+    The first step multiplies out \((d_\text{o} + x)^2\) and pulls \(d_\text{o}^2\) out of the square root. That's the moral equivalent of completing the square, just backwards. The second step is the binomial expansion, \((1+\epsilon)^n \approx 1 + n\,\epsilon + \tfrac{n(n-1)}{2}\,\epsilon^2\) with \(n = -1/2\).</li>
+  <li>We have to keep the \(\epsilon^2\) term, not just the \(\epsilon\) term. This is not just pedantry! In the next step the first-order term cancels against the inertial force, so, apart from a constant, the second-order terms are all that is left. \(\epsilon\) already has a second-order part, \((x^2 + y^2)/d_\text{o}^2\), but on the Earth's surface that is just \(R_\text{e}^2/d_\text{o}^2\), the same everywhere, so by itself it makes no bulges. The bulges come from squaring the first-order part, \(2x/d_\text{o}\). That square is second order, so we keep it.
+    The other two parts of \(\epsilon^2\) are third and fourth order, so we drop them:
+    \[ \begin{aligned}
+    \epsilon^2 &= \underbrace{\frac{4x^2}{d_\text{o}^2}}_{\text{second order: keep}} + \underbrace{\frac{4x\,(x^2 + y^2)}{d_\text{o}^3}}_{\text{third order: drop}} + \underbrace{\frac{(x^2 + y^2)^2}{d_\text{o}^4}}_{\text{fourth order: drop}}\\
+    \frac{3\epsilon^2}{8} &\approx \frac{3}{8}\cdot\frac{4x^2}{d_\text{o}^2} = \frac{3x^2}{2 d_\text{o}^2}
+    \end{aligned} \]
+    So we get
+    \[ \begin{aligned}
+    \frac{1}{d} &\approx \frac{1}{d_\text{o}}\left(1 - \frac{x}{d_\text{o}} - \frac{x^2 + y^2}{2 d_\text{o}^2} + \frac{3x^2}{2 d_\text{o}^2}\right)\\
+    &= \frac{1}{d_\text{o}}\left(1 - \frac{x}{d_\text{o}} + \frac{x^2 - y^2/2}{d_\text{o}^2}\right)
+    \end{aligned} \]</li>
+  <li>Now we put this \(1/d\) into \(U_\text{tid}\) and divide by \(m\), using \(A = G M_\text{m}/d_\text{o}^2\):
+    \[ \begin{aligned}
+    \frac{U_\text{tid}}{m} &\approx \underbrace{-\frac{G M_\text{m}}{d_\text{o}} + A\,x - \frac{A}{d_\text{o}}\left(x^2 - \frac{y^2}{2}\right)}_{\text{the Moon's pull}}\ \underbrace{-\,A\,x}_{\text{the inertial force}}\\
+    &= \text{constant} - \frac{A}{d_\text{o}}\left(x^2 - \frac{y^2}{2}\right)
+    \end{aligned} \]
+    The \(+Ax\) is what we had in section 1, and the inertial force's \(-Ax\) cancels it.</li>
+  <li>Now we can continue as in section 1. We put this \(U_\text{tid}/m\) into \(g\,h + U_\text{tid}/m = \text{constant}\) from the first bullet, and fold its constant into the one on the right. That gives
+    \[ h = \frac{A}{g\,d_\text{o}}\left(x^2 - \frac{y^2}{2}\right) + \text{constant} \]
+    As in section 1, \(h\) has to average to zero over the Earth's surface, so the constant is zero only if \(x^2 - y^2/2\) averages to zero over the surface. It does, but this time we have to check. The Earth is a sphere, so \(x\) is one of three perpendicular directions, and on the surface their three squares add up to \(R_\text{e}^2\). A sphere doesn't care which direction is which, so the three squares have the same average, \(R_\text{e}^2/3\) each. Remember that \(y\) is the distance from the Earth-Moon line, so \(y^2\) is the sum of the other two squares. We write \(\langle\ \rangle_\text{sphere}\) for an average over the Earth's surface:
+    \[ \begin{aligned}
+    \langle x^2 \rangle_\text{sphere} &= \frac{R_\text{e}^2}{3}\\
+    \langle y^2 \rangle_\text{sphere} &= R_\text{e}^2 - \langle x^2 \rangle_\text{sphere} = \frac{2R_\text{e}^2}{3}\\
+    \left\langle x^2 - \frac{y^2}{2} \right\rangle_\text{sphere} &= \frac{R_\text{e}^2}{3} - \frac{R_\text{e}^2}{3} = 0
+    \end{aligned} \]
+    So the average over the whole Earth is zero, as we needed, and the constant is zero.</li>
+  <li>But what happens if we take the average just around a circle, like the flat circle we draw in our pictures? Around a circle there are only two directions, so
+    \[ \left\langle x^2 - \frac{y^2}{2} \right\rangle_\text{circle} = \frac{R_\text{e}^2}{2} - \frac{R_\text{e}^2}{4} = \frac{R_\text{e}^2}{4} \]
+    which is not zero. Averaged around our flat circle, the sea rises more than it falls, as if water appeared from nowhere! The way out is that the real Earth is a sphere, and our circles are slices through it. Each point of the circle we draw stands for a whole ring around the Earth-Moon line (shown in light blue in <a class="figref" href="#fig-slice"></a>). The rings near P and R are small, and the ring through Q and S is the largest. So the high water is two caps, at P and R, and the low water is a whole belt through Q and S. The caps are about 61% of the way around the circle we draw, but only about 42% of the sphere's surface. The belt is about 39% of the way around the circle, but about 58% of the sphere's surface. That is how a smaller drop over the wider belt balances a bigger rise over the two caps. The pictures are still right. They just don't show the rings.</li>
+</ul>
+</div>
+<div style="flex:0 1 420px;align-self:stretch;display:flex;flex-direction:column;justify-content:space-between;gap:18px">
+<div>
+  <div class="figcap"><span class="fignum" id="fig-twobulge"></span></div>
+  <svg class="diagram" viewBox="470 40 400 205" role="img" aria-label="The Earth from above the North Pole with the Moon to the left: the ocean bulges toward the Moon at P and away from it at R, and is low at Q and S.">
+  <ellipse cx="700" cy="130" rx="88" ry="64" fill="#cfe8f7" stroke="#56B4E9" stroke-width="2.5"/>
+  <circle cx="700" cy="130" r="60" fill="#E8EEF4" stroke="#4A5568" stroke-width="1.5"/>
+  <circle cx="510" cy="130" r="13" fill="#BDBDBD" stroke="#4A5568" stroke-width="1.3"/>
+  <text x="510" y="162" text-anchor="middle" font-size="14">Moon</text>
+  <text x="700" y="135" text-anchor="middle" font-size="14">Earth</text>
+  <circle cx="640" cy="130" r="3.5" fill="#1f2937"/>
+  <text x="654" y="135" text-anchor="middle" font-size="14" font-weight="bold">P</text>
+  <circle cx="760" cy="130" r="3.5" fill="#1f2937"/>
+  <text x="746" y="135" text-anchor="middle" font-size="14" font-weight="bold">R</text>
+  <circle cx="700" cy="70" r="3.5" fill="#1f2937"/>
+  <text x="700" y="88" text-anchor="middle" font-size="14" font-weight="bold">Q</text>
+  <circle cx="700" cy="190" r="3.5" fill="#1f2937"/>
+  <text x="700" y="182" text-anchor="middle" font-size="14" font-weight="bold">S</text>
+  <text x="862" y="236" text-anchor="end" font-size="12" fill="#6b7280">after Taylor's Fig. 9.2(b); ocean height hugely exaggerated</text>
+  </svg>
+</div>
+<div>
+<div class="figcap"><span class="fignum" id="fig-slice"></span></div>
+<!-- generated by slice_figure.py; edit that file, not this block -->
+<svg class="diagram" viewBox="0 0 430 300" role="img" aria-label="The Earth as a ball. The flat circle of our pictures is one slice through it, along the Earth-Moon line. Each point of that circle stands for a ring around the Earth-Moon line: the rings near P and R are small, and the ring through Q and S is the largest.">
+  <circle cx="215.0" cy="150.0" r="100.0" fill="#E8EEF4" stroke="#4A5568" stroke-width="1.5"/>
+  <path d="M155.3,184.7 L155.3,185.4 L155.3,186.1 L155.3,186.9 L155.2,187.6 L155.2,188.3 L155.2,189.0 L155.1,189.7 L155.1,190.4 L155.0,191.1 L154.9,191.8 L154.9,192.5 L154.8,193.1 L154.7,193.8 L154.6,194.4 L154.5,195.1 L154.4,195.7 L154.3,196.3 L154.2,196.9 L154.1,197.5 L154.0,198.1 L153.9,198.7 L153.7,199.3 L153.6,199.8 L153.4,200.4 L153.3,200.9 L153.1,201.5 L153.0,202.0 L152.8,202.5 L152.6,203.0 L152.5,203.5 L152.3,204.0 L152.1,204.4 L151.9,204.9 L151.7,205.3 L151.5,205.7 L151.3,206.2 L151.1,206.6 L150.8,206.9 L150.6,207.3 L150.4,207.7 L150.2,208.0 L149.9,208.4 L149.7,208.7 L149.4,209.0 L149.2,209.3 L148.9,209.6 L148.7,209.9 L148.4,210.1 L148.1,210.4 L147.9,210.6 L147.6,210.8 L147.3,211.0 L147.0,211.2 L146.8,211.4 L146.5,211.6 L146.2,211.7 L145.9,211.9 L145.6,212.0 L145.3,212.1 L145.0,212.2 L144.7,212.3 L144.4,212.3 L144.0,212.4 L143.7,212.4 L143.4,212.4 L143.1,212.5 L142.8,212.4 L142.4,212.4 L142.1,212.4 L141.8,212.3 L141.4,212.3 L141.1,212.2 L140.8,212.1 L140.4,212.0 L140.1,211.9 L139.8,211.8 L139.4,211.6 L139.1,211.4 L138.7,211.3 L138.4,211.1 L138.0,210.9 L137.7,210.7 L137.3,210.4 L137.0,210.2 L136.6,209.9 L136.3,209.7 L135.9,209.4 L135.6,209.1 L135.2,208.8 L134.9,208.4 L134.5,208.1 L134.2,207.8 L133.8,207.4 L133.5,207.0 L133.1,206.6 L132.8,206.2 L132.5,205.8 L132.1,205.4 L131.8,205.0 L131.4,204.5 L131.1,204.0 L130.7,203.6 L130.4,203.1 L130.0,202.6 L129.7,202.1 L129.4,201.6 L129.0,201.0 L128.7,200.5 L128.4,199.9 L128.1,199.4 L127.7,198.8 L127.4,198.2" fill="none" stroke="#56B4E9" stroke-width="2.5"/>
+  <path d="M314.8,153.2 L314.8,154.0 L314.8,154.7 L314.8,155.4 L314.8,156.2 L314.7,156.9 L314.7,157.6 L314.6,158.3 L314.6,159.0 L314.5,159.7 L314.5,160.4 L314.4,161.0 L314.3,161.7" fill="none" stroke="#56B4E9" stroke-width="2.5"/>
+  <path d="M257.3,189.9 L257.2,191.4 L257.2,193.0 L257.2,194.5 L257.1,196.1 L257.0,197.6 L256.9,199.1 L256.9,200.5 L256.7,202.0 L256.6,203.5 L256.5,204.9 L256.3,206.3 L256.2,207.7 L256.0,209.1 L255.8,210.5 L255.6,211.8 L255.4,213.1 L255.2,214.4 L255.0,215.7 L254.7,217.0 L254.5,218.2 L254.2,219.5 L253.9,220.7 L253.6,221.9 L253.3,223.0 L253.0,224.2 L252.7,225.3 L252.3,226.4 L252.0,227.4 L251.6,228.5 L251.2,229.5 L250.8,230.5 L250.4,231.5 L250.0,232.4 L249.6,233.4 L249.2,234.3 L248.8,235.1 L248.3,236.0 L247.8,236.8 L247.4,237.6 L246.9,238.4 L246.4,239.1 L245.9,239.8 L245.4,240.5 L244.9,241.2 L244.4,241.8 L243.8,242.4 L243.3,243.0 L242.7,243.5 L242.2,244.0 L241.6,244.5 L241.0,245.0 L240.4,245.4 L239.8,245.8 L239.2,246.2 L238.6,246.6 L238.0,246.9 L237.4,247.2 L236.8,247.4 L236.1,247.6 L235.5,247.8 L234.8,248.0 L234.2,248.1" fill="none" stroke="#56B4E9" stroke-width="2.5"/>
+  <path d="M381.6,117.2 L292.7,220.4 L48.4,182.8 L137.3,79.6 Z" fill="#F3E3A6" fill-opacity="0.55" stroke="#9ca3af" stroke-width="1.2"/>
+  <path d="M115.0,150.0 A100.0,100.0 0 0 1 315.0,150.0 L315.0,150.0 L315.0,150.7 L314.9,151.5 L314.9,152.2 L314.8,152.9 L314.6,153.7 L314.5,154.4 L314.3,155.2 L314.0,155.9 L313.8,156.6 L313.5,157.3 L313.2,158.1 L312.8,158.8 L312.4,159.5 L312.0,160.2 L311.6,160.9 L311.1,161.6 L310.6,162.4 L310.1,163.1 L309.6,163.8 L309.0,164.5 L308.4,165.1 L307.7,165.8 L307.1,166.5 L306.4,167.2 L305.6,167.9 L304.9,168.5 L304.1,169.2 L303.3,169.8 L302.5,170.5 L301.6,171.1 L300.7,171.8 L299.8,172.4 L298.9,173.0 L297.9,173.6 L296.9,174.2 L295.9,174.8 L294.9,175.4 L293.8,176.0 L292.7,176.6 L291.6,177.2 L290.5,177.7 L289.3,178.3 L288.1,178.8 L286.9,179.4 L285.7,179.9 L284.5,180.4 L283.2,180.9 L281.9,181.4 L280.6,181.9 L279.3,182.4 L277.9,182.8 L276.6,183.3 L275.2,183.8 L273.8,184.2 L272.4,184.6 L270.9,185.0 L269.5,185.4 L268.0,185.8 L266.5,186.2 L265.0,186.6 L263.5,187.0 L261.9,187.3 L260.4,187.7 L258.8,188.0 L257.3,188.3 L255.7,188.6 L254.1,188.9 L252.5,189.2 L250.8,189.5 L249.2,189.7 L247.6,190.0 L245.9,190.2 L244.2,190.4 L242.6,190.6 L240.9,190.8 L239.2,191.0 L237.5,191.2 L235.8,191.3 L234.1,191.5 L232.4,191.6 L230.6,191.7 L228.9,191.9 L227.2,191.9 L225.5,192.0 L223.7,192.1 L222.0,192.2 L220.2,192.2 L218.5,192.2 L216.7,192.3 L215.0,192.3 L213.3,192.3 L211.5,192.2 L209.8,192.2 L208.0,192.2 L206.3,192.1 L204.5,192.0 L202.8,191.9 L201.1,191.9 L199.4,191.7 L197.6,191.6 L195.9,191.5 L194.2,191.3 L192.5,191.2 L190.8,191.0 L189.1,190.8 L187.4,190.6 L185.8,190.4 L184.1,190.2 L182.4,190.0 L180.8,189.7 L179.2,189.5 L177.5,189.2 L175.9,188.9 L174.3,188.6 L172.7,188.3 L171.2,188.0 L169.6,187.7 L168.1,187.3 L166.5,187.0 L165.0,186.6 L163.5,186.2 L162.0,185.8 L160.5,185.4 L159.1,185.0 L157.6,184.6 L156.2,184.2 L154.8,183.8 L153.4,183.3 L152.1,182.8 L150.7,182.4 L149.4,181.9 L148.1,181.4 L146.8,180.9 L145.5,180.4 L144.3,179.9 L143.1,179.4 L141.9,178.8 L140.7,178.3 L139.5,177.7 L138.4,177.2 L137.3,176.6 L136.2,176.0 L135.1,175.4 L134.1,174.8 L133.1,174.2 L132.1,173.6 L131.1,173.0 L130.2,172.4 L129.3,171.8 L128.4,171.1 L127.5,170.5 L126.7,169.8 L125.9,169.2 L125.1,168.5 L124.4,167.9 L123.6,167.2 L122.9,166.5 L122.3,165.8 L121.6,165.1 L121.0,164.5 L120.4,163.8 L119.9,163.1 L119.4,162.4 L118.9,161.6 L118.4,160.9 L118.0,160.2 L117.6,159.5 L117.2,158.8 L116.8,158.1 L116.5,157.3 L116.2,156.6 L116.0,155.9 L115.7,155.2 L115.5,154.4 L115.4,153.7 L115.2,152.9 L115.1,152.2 L115.1,151.5 L115.0,150.7 Z" fill="#E8EEF4"/>
+  <path d="M305.6,132.1 L304.9,131.5 L304.1,130.8 L303.3,130.2 L302.5,129.5 L301.6,128.9 L300.7,128.2 L299.8,127.6 L298.9,127.0 L297.9,126.4 L296.9,125.8 L295.9,125.2 L294.9,124.6 L293.8,124.0 L292.7,123.4 L291.6,122.8 L290.5,122.3 L289.3,121.7 L288.1,121.2 L286.9,120.6 L285.7,120.1 L284.5,119.6 L283.2,119.1 L281.9,118.6 L280.6,118.1 L279.3,117.6 L277.9,117.2 L276.6,116.7 L275.2,116.2 L273.8,115.8 L272.4,115.4 L270.9,115.0 L269.5,114.6 L268.0,114.2 L266.5,113.8 L265.0,113.4 L263.5,113.0 L261.9,112.7 L260.4,112.3 L258.8,112.0 L257.3,111.7 L255.7,111.4 L254.1,111.1 L252.5,110.8 L250.8,110.5 L249.2,110.3 L247.6,110.0 L245.9,109.8 L244.2,109.6 L242.6,109.4 L240.9,109.2 L239.2,109.0 L237.5,108.8 L235.8,108.7 L234.1,108.5 L232.4,108.4 L230.6,108.3 L228.9,108.1 L227.2,108.1 L225.5,108.0 L223.7,107.9 L222.0,107.8 L220.2,107.8 L218.5,107.8 L216.7,107.7 L215.0,107.7 L213.3,107.7 L211.5,107.8 L209.8,107.8 L208.0,107.8 L206.3,107.9 L204.5,108.0 L202.8,108.1 L201.1,108.1 L199.4,108.3 L197.6,108.4 L195.9,108.5 L194.2,108.7 L192.5,108.8 L190.8,109.0 L189.1,109.2 L187.4,109.4 L185.8,109.6 L184.1,109.8 L182.4,110.0 L180.8,110.3 L179.2,110.5 L177.5,110.8 L175.9,111.1 L174.3,111.4 L172.7,111.7 L171.2,112.0 L169.6,112.3 L168.1,112.7 L166.5,113.0 L165.0,113.4 L163.5,113.8 L162.0,114.2 L160.5,114.6 L159.1,115.0 L157.6,115.4 L156.2,115.8 L154.8,116.2 L153.4,116.7 L152.1,117.2 L150.7,117.6 L149.4,118.1 L148.1,118.6 L146.8,119.1 L145.5,119.6 L144.3,120.1 L143.1,120.6 L141.9,121.2 L140.7,121.7 L139.5,122.3 L138.4,122.8 L137.3,123.4 L136.2,124.0 L135.1,124.6 L134.1,125.2 L133.1,125.8 L132.1,126.4 L131.1,127.0 L130.2,127.6 L129.3,128.2 L128.4,128.9 L127.5,129.5 L126.7,130.2 L125.9,130.8 L125.1,131.5 L124.4,132.1 L123.6,132.8 L122.9,133.5 L122.3,134.2 L121.6,134.9 L121.0,135.5 L120.4,136.2 L119.9,136.9 L119.4,137.6 L118.9,138.4 L118.4,139.1 L118.0,139.8 L117.6,140.5 L117.2,141.2 L116.8,141.9 L116.5,142.7 L116.2,143.4 L116.0,144.1 L115.7,144.8 L115.5,145.6 L115.4,146.3 L115.2,147.1 L115.1,147.8 L115.1,148.5 L115.0,149.3 L115.0,150.0 L115.0,150.7 L115.1,151.5 L115.1,152.2 L115.2,152.9 L115.4,153.7 L115.5,154.4 L115.7,155.2 L116.0,155.9 L116.2,156.6 L116.5,157.3 L116.8,158.1 L117.2,158.8 L117.6,159.5 L118.0,160.2 L118.4,160.9 L118.9,161.6 L119.4,162.4 L119.9,163.1 L120.4,163.8 L121.0,164.5 L121.6,165.1 L122.3,165.8 L122.9,166.5 L123.6,167.2 L124.4,167.9 L125.1,168.5 L125.9,169.2 L126.7,169.8 L127.5,170.5 L128.4,171.1 L129.3,171.8 L130.2,172.4 L131.1,173.0 L132.1,173.6 L133.1,174.2 L134.1,174.8 L135.1,175.4 L136.2,176.0 L137.3,176.6 L138.4,177.2 L139.5,177.7 L140.7,178.3 L141.9,178.8 L143.1,179.4 L144.3,179.9 L145.5,180.4 L146.8,180.9 L148.1,181.4 L149.4,181.9 L150.7,182.4 L152.1,182.8 L153.4,183.3 L154.8,183.8 L156.2,184.2 L157.6,184.6 L159.1,185.0 L160.5,185.4 L162.0,185.8 L163.5,186.2 L165.0,186.6 L166.5,187.0 L168.1,187.3 L169.6,187.7 L171.2,188.0 L172.7,188.3 L174.3,188.6 L175.9,188.9 L177.5,189.2 L179.2,189.5 L180.8,189.7 L182.4,190.0 L184.1,190.2 L185.8,190.4 L187.4,190.6 L189.1,190.8 L190.8,191.0 L192.5,191.2 L194.2,191.3 L195.9,191.5 L197.6,191.6 L199.4,191.7 L201.1,191.9 L202.8,191.9 L204.5,192.0 L206.3,192.1 L208.0,192.2 L209.8,192.2 L211.5,192.2 L213.3,192.3 L215.0,192.3 L216.7,192.3 L218.5,192.2 L220.2,192.2 L222.0,192.2 L223.7,192.1 L225.5,192.0 L227.2,191.9 L228.9,191.9 L230.6,191.7 L232.4,191.6 L234.1,191.5 L235.8,191.3 L237.5,191.2 L239.2,191.0 L240.9,190.8 L242.6,190.6 L244.2,190.4 L245.9,190.2 L247.6,190.0 L249.2,189.7 L250.8,189.5 L252.5,189.2 L254.1,188.9 L255.7,188.6 L257.3,188.3 L258.8,188.0 L260.4,187.7 L261.9,187.3 L263.5,187.0 L265.0,186.6 L266.5,186.2 L268.0,185.8 L269.5,185.4 L270.9,185.0 L272.4,184.6 L273.8,184.2 L275.2,183.8 L276.6,183.3 L277.9,182.8 L279.3,182.4 L280.6,181.9 L281.9,181.4 L283.2,180.9 L284.5,180.4 L285.7,179.9 L286.9,179.4 L288.1,178.8 L289.3,178.3 L290.5,177.7 L291.6,177.2 L292.7,176.6 L293.8,176.0 L294.9,175.4 L295.9,174.8 L296.9,174.2 L297.9,173.6 L298.9,173.0 L299.8,172.4 L300.7,171.8 L301.6,171.1 L302.5,170.5 L303.3,169.8 L304.1,169.2 L304.9,168.5 L305.6,167.9 L306.4,167.2 L307.1,166.5 L307.7,165.8 L308.4,165.1 L309.0,164.5 L309.6,163.8 L310.1,163.1 L310.6,162.4 L311.1,161.6 L311.6,160.9 L312.0,160.2 L312.4,159.5 L312.8,158.8 L313.2,158.1 L313.5,157.3 L313.8,156.6 L314.0,155.9 L314.3,155.2 L314.5,154.4 L314.6,153.7 L314.8,152.9 L314.9,152.2 L314.9,151.5 L315.0,150.7 L315.0,150.0 L315.0,149.3 L314.9,148.5 L314.9,147.8 L314.8,147.1 L314.6,146.3 L314.5,145.6 L314.3,144.8 L314.0,144.1 L313.8,143.4 L313.5,142.7 L313.2,141.9 L312.8,141.2 L312.4,140.5 L312.0,139.8 L311.6,139.1 L311.1,138.4 L310.6,137.6 L310.1,136.9 L309.6,136.2 L309.0,135.5 L308.4,134.9 L307.7,134.2 L307.1,133.5 L306.4,132.8 Z" fill="#F3E3A6" fill-opacity="0.5"/>
+  <path d="M115.0,150.0 A100.0,100.0 0 0 1 315.0,150.0" fill="none" stroke="#4A5568" stroke-width="1.5"/>
+  <path d="M79.1,176.8 L124.4,167.9" stroke="#1f2937" stroke-width="1.4"/>
+  <path d="M124.4,167.9 L313.1,130.7" stroke="#1f2937" stroke-width="1" stroke-dasharray="4 4" opacity="0.75"/>
+  <path d="M313.1,130.7 L360.0,121.4" stroke="#1f2937" stroke-width="1.4"/>
+  <path d="M70.2,178.5 L78.3,172.9 L79.8,180.7 Z" fill="#1f2937"/>
+  <path d="M115.7,138.3 L115.8,137.7 L115.9,137.0 L115.9,136.4 L116.0,135.7 L116.2,135.1 L116.3,134.5 L116.4,133.9 L116.5,133.3 L116.6,132.7 L116.8,132.2 L116.9,131.6 L117.1,131.0 L117.2,130.5 L117.4,130.0 L117.5,129.4 L117.7,128.9 L117.9,128.4 L118.0,128.0 L118.2,127.5 L118.4,127.0 L118.6,126.6 L118.8,126.1 L119.0,125.7 L119.2,125.3 L119.4,124.9 L119.6,124.5 L119.9,124.1 L120.1,123.7 L120.3,123.4 L120.6,123.1 L120.8,122.7 L121.1,122.4 L121.3,122.1 L121.6,121.8 L121.8,121.6 L122.1,121.3 L122.3,121.0 L122.6,120.8 L122.9,120.6 L123.2,120.4 L123.4,120.2 L123.7,120.0 L124.0,119.9 L124.3,119.7 L124.6,119.6 L124.9,119.4 L125.2,119.3 L125.5,119.2 L125.8,119.2 L126.1,119.1 L126.4,119.1 L126.8,119.0 L127.1,119.0 L127.4,119.0 L127.7,119.0 L128.1,119.0 L128.4,119.0 L128.7,119.1 L129.0,119.2 L129.4,119.2 L129.7,119.3 L130.0,119.4 L130.4,119.5 L130.7,119.7 L131.1,119.8 L131.4,120.0 L131.8,120.2 L132.1,120.4 L132.5,120.6 L132.8,120.8 L133.1,121.0 L133.5,121.2 L133.8,121.5 L134.2,121.8 L134.5,122.1 L134.9,122.4 L135.2,122.7 L135.6,123.0 L135.9,123.3 L136.3,123.7 L136.6,124.0 L137.0,124.4 L137.3,124.8 L137.7,125.2 L138.0,125.6 L138.4,126.0 L138.7,126.5 L139.1,126.9 L139.4,127.4 L139.8,127.9 L140.1,128.3 L140.4,128.8 L140.8,129.4 L141.1,129.9 L141.4,130.4 L141.8,130.9 L142.1,131.5 L142.4,132.0 L142.8,132.6 L143.1,133.2 L143.4,133.8 L143.7,134.4 L144.0,135.0 L144.4,135.6 L144.7,136.2 L145.0,136.9 L145.3,137.5 L145.6,138.2 L145.9,138.9 L146.2,139.5 L146.5,140.2 L146.8,140.9 L147.0,141.6 L147.3,142.3 L147.6,143.0 L147.9,143.7 L148.1,144.4 L148.4,145.2 L148.7,145.9 L148.9,146.6 L149.2,147.4 L149.4,148.1 L149.7,148.9 L149.9,149.7 L150.2,150.4 L150.4,151.2 L150.6,152.0 L150.8,152.8 L151.1,153.6 L151.3,154.3 L151.5,155.1 L151.7,155.9 L151.9,156.7 L152.1,157.5 L152.3,158.3 L152.5,159.1 L152.6,159.9 L152.8,160.8 L153.0,161.6 L153.1,162.4 L153.3,163.2 L153.4,164.0 L153.6,164.8 L153.7,165.6 L153.9,166.5 L154.0,167.3 L154.1,168.1 L154.2,168.9 L154.3,169.7 L154.4,170.5 L154.5,171.3 L154.6,172.1 L154.7,173.0 L154.8,173.8 L154.9,174.6 L154.9,175.4 L155.0,176.2 L155.1,177.0 L155.1,177.7 L155.2,178.5 L155.2,179.3 L155.2,180.1 L155.3,180.9 L155.3,181.6 L155.3,182.4 L155.3,183.2 L155.3,183.9 L155.3,184.7" fill="none" stroke="#56B4E9" stroke-width="2.5"/>
+  <path d="M127.4,198.2 L127.1,197.6 L126.8,197.0 L126.4,196.4 L126.1,195.8 L125.8,195.2 L125.5,194.5 L125.2,193.9 L124.9,193.2 L124.6,192.6 L124.3,191.9 L124.0,191.2 L123.7,190.5 L123.4,189.8 L123.2,189.1 L122.9,188.4 L122.6,187.7 L122.3,187.0 L122.1,186.3 L121.8,185.5 L121.6,184.8 L121.3,184.0 L121.1,183.3 L120.8,182.5 L120.6,181.8 L120.3,181.0 L120.1,180.2 L119.9,179.5 L119.6,178.7 L119.4,177.9 L119.2,177.1 L119.0,176.3 L118.8,175.5 L118.6,174.7 L118.4,173.9 L118.2,173.1 L118.0,172.3 L117.9,171.5 L117.7,170.7 L117.5,169.9 L117.4,169.1 L117.2,168.2 L117.1,167.4 L116.9,166.6 L116.8,165.8 L116.6,165.0 L116.5,164.2 L116.4,163.3 L116.3,162.5 L116.2,161.7 L116.0,160.9 L115.9,160.1 L115.9,159.3 L115.8,158.5 L115.7,157.7 L115.6,156.9 L115.5,156.1 L115.5,155.3 L115.4,154.5 L115.4,153.7 L115.3,152.9 L115.3,152.1 L115.2,151.3 L115.2,150.6 L115.2,149.8 L115.2,149.0 L115.2,148.3 L115.2,147.5 L115.2,146.8 L115.2,146.0 L115.2,145.3 L115.2,144.6 L115.2,143.8 L115.3,143.1 L115.3,142.4 L115.4,141.7 L115.4,141.0 L115.5,140.3 L115.5,139.6 L115.6,139.0 L115.7,138.3" fill="none" stroke="#56B4E9" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.75"/>
+  <path d="M302.6,101.8 L302.9,102.4 L303.2,103.0 L303.6,103.6 L303.9,104.2 L304.2,104.8 L304.5,105.5 L304.8,106.1 L305.1,106.8 L305.4,107.4 L305.7,108.1 L306.0,108.8 L306.3,109.5 L306.6,110.2 L306.8,110.9 L307.1,111.6 L307.4,112.3 L307.7,113.0 L307.9,113.7 L308.2,114.5 L308.4,115.2 L308.7,116.0 L308.9,116.7 L309.2,117.5 L309.4,118.2 L309.7,119.0 L309.9,119.8 L310.1,120.5 L310.4,121.3 L310.6,122.1 L310.8,122.9 L311.0,123.7 L311.2,124.5 L311.4,125.3 L311.6,126.1 L311.8,126.9 L312.0,127.7 L312.1,128.5 L312.3,129.3 L312.5,130.1 L312.6,130.9 L312.8,131.8 L312.9,132.6 L313.1,133.4 L313.2,134.2 L313.4,135.0 L313.5,135.8 L313.6,136.7 L313.7,137.5 L313.8,138.3 L314.0,139.1 L314.1,139.9 L314.1,140.7 L314.2,141.5 L314.3,142.3 L314.4,143.1 L314.5,143.9 L314.5,144.7 L314.6,145.5 L314.6,146.3 L314.7,147.1 L314.7,147.9 L314.8,148.7 L314.8,149.4 L314.8,150.2 L314.8,151.0 L314.8,151.7 L314.8,152.5 L314.8,153.2" fill="none" stroke="#56B4E9" stroke-width="2.5"/>
+  <path d="M314.3,161.7 L314.2,162.3 L314.1,163.0 L314.1,163.6 L314.0,164.3 L313.8,164.9 L313.7,165.5 L313.6,166.1 L313.5,166.7 L313.4,167.3 L313.2,167.8 L313.1,168.4 L312.9,169.0 L312.8,169.5 L312.6,170.0 L312.5,170.6 L312.3,171.1 L312.1,171.6 L312.0,172.0 L311.8,172.5 L311.6,173.0 L311.4,173.4 L311.2,173.9 L311.0,174.3 L310.8,174.7 L310.6,175.1 L310.4,175.5 L310.1,175.9 L309.9,176.3 L309.7,176.6 L309.4,176.9 L309.2,177.3 L308.9,177.6 L308.7,177.9 L308.4,178.2 L308.2,178.4 L307.9,178.7 L307.7,179.0 L307.4,179.2 L307.1,179.4 L306.8,179.6 L306.6,179.8 L306.3,180.0 L306.0,180.1 L305.7,180.3 L305.4,180.4 L305.1,180.6 L304.8,180.7 L304.5,180.8 L304.2,180.8 L303.9,180.9 L303.6,180.9 L303.2,181.0 L302.9,181.0 L302.6,181.0 L302.3,181.0 L301.9,181.0 L301.6,181.0 L301.3,180.9 L301.0,180.8 L300.6,180.8 L300.3,180.7 L300.0,180.6 L299.6,180.5 L299.3,180.3 L298.9,180.2 L298.6,180.0 L298.2,179.8 L297.9,179.6 L297.5,179.4 L297.2,179.2 L296.9,179.0 L296.5,178.8 L296.2,178.5 L295.8,178.2 L295.5,177.9 L295.1,177.6 L294.8,177.3 L294.4,177.0 L294.1,176.7 L293.7,176.3 L293.4,176.0 L293.0,175.6 L292.7,175.2 L292.3,174.8 L292.0,174.4 L291.6,174.0 L291.3,173.5 L290.9,173.1 L290.6,172.6 L290.2,172.1 L289.9,171.7 L289.6,171.2 L289.2,170.6 L288.9,170.1 L288.6,169.6 L288.2,169.1 L287.9,168.5 L287.6,168.0 L287.2,167.4 L286.9,166.8 L286.6,166.2 L286.3,165.6 L286.0,165.0 L285.6,164.4 L285.3,163.8 L285.0,163.1 L284.7,162.5 L284.4,161.8 L284.1,161.1 L283.8,160.5 L283.5,159.8 L283.2,159.1 L283.0,158.4 L282.7,157.7 L282.4,157.0 L282.1,156.3 L281.9,155.6 L281.6,154.8 L281.3,154.1 L281.1,153.4 L280.8,152.6 L280.6,151.9 L280.3,151.1 L280.1,150.3 L279.8,149.6 L279.6,148.8 L279.4,148.0 L279.2,147.2 L278.9,146.4 L278.7,145.7 L278.5,144.9 L278.3,144.1 L278.1,143.3 L277.9,142.5 L277.7,141.7 L277.5,140.9 L277.4,140.1 L277.2,139.2 L277.0,138.4 L276.9,137.6 L276.7,136.8 L276.6,136.0 L276.4,135.2 L276.3,134.4 L276.1,133.5 L276.0,132.7 L275.9,131.9 L275.8,131.1 L275.7,130.3 L275.6,129.5 L275.5,128.7 L275.4,127.9 L275.3,127.0 L275.2,126.2 L275.1,125.4 L275.1,124.6 L275.0,123.8 L274.9,123.0 L274.9,122.3 L274.8,121.5 L274.8,120.7 L274.8,119.9 L274.7,119.1 L274.7,118.4 L274.7,117.6 L274.7,116.8 L274.7,116.1 L274.7,115.3 L274.7,114.6 L274.7,113.9 L274.7,113.1 L274.8,112.4 L274.8,111.7 L274.8,111.0 L274.9,110.3 L274.9,109.6 L275.0,108.9 L275.1,108.2 L275.1,107.5 L275.2,106.9 L275.3,106.2 L275.4,105.6 L275.5,104.9 L275.6,104.3 L275.7,103.7 L275.8,103.1 L275.9,102.5 L276.0,101.9 L276.1,101.3 L276.3,100.7 L276.4,100.2 L276.6,99.6 L276.7,99.1 L276.9,98.5 L277.0,98.0 L277.2,97.5 L277.4,97.0 L277.5,96.5 L277.7,96.0 L277.9,95.6 L278.1,95.1 L278.3,94.7 L278.5,94.3 L278.7,93.8 L278.9,93.4 L279.2,93.1 L279.4,92.7 L279.6,92.3 L279.8,92.0 L280.1,91.6 L280.3,91.3 L280.6,91.0 L280.8,90.7 L281.1,90.4 L281.3,90.1 L281.6,89.9 L281.9,89.6 L282.1,89.4 L282.4,89.2 L282.7,89.0 L283.0,88.8 L283.2,88.6 L283.5,88.4 L283.8,88.3 L284.1,88.1 L284.4,88.0 L284.7,87.9 L285.0,87.8 L285.3,87.7 L285.6,87.7 L286.0,87.6 L286.3,87.6 L286.6,87.6 L286.9,87.5 L287.2,87.6 L287.6,87.6 L287.9,87.6 L288.2,87.7 L288.6,87.7 L288.9,87.8 L289.2,87.9 L289.6,88.0 L289.9,88.1 L290.2,88.2 L290.6,88.4 L290.9,88.6 L291.3,88.7 L291.6,88.9 L292.0,89.1 L292.3,89.3 L292.7,89.6 L293.0,89.8 L293.4,90.1 L293.7,90.3 L294.1,90.6 L294.4,90.9 L294.8,91.2 L295.1,91.6 L295.5,91.9 L295.8,92.2 L296.2,92.6 L296.5,93.0 L296.9,93.4 L297.2,93.8 L297.5,94.2 L297.9,94.6 L298.2,95.0 L298.6,95.5 L298.9,96.0 L299.3,96.4 L299.6,96.9 L300.0,97.4 L300.3,97.9 L300.6,98.4 L301.0,99.0 L301.3,99.5 L301.6,100.1 L301.9,100.6 L302.3,101.2 L302.6,101.8" fill="none" stroke="#56B4E9" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.75"/>
+  <path d="M195.8,51.9 L196.5,51.8 L197.1,51.7 L197.8,51.6 L198.5,51.6 L199.2,51.6 L199.9,51.7 L200.5,51.7 L201.2,51.8 L201.9,52.0 L202.6,52.1 L203.4,52.3 L204.1,52.5 L204.8,52.8 L205.5,53.1 L206.2,53.4 L206.9,53.7 L207.7,54.1 L208.4,54.5 L209.1,54.9 L209.8,55.4 L210.6,55.9 L211.3,56.4 L212.1,56.9 L212.8,57.5 L213.5,58.1 L214.3,58.7 L215.0,59.4 L215.7,60.1 L216.5,60.8 L217.2,61.5 L217.9,62.3 L218.7,63.1 L219.4,63.9 L220.2,64.7 L220.9,65.6 L221.6,66.5 L222.3,67.4 L223.1,68.3 L223.8,69.3 L224.5,70.3 L225.2,71.3 L225.9,72.4 L226.6,73.4 L227.4,74.5 L228.1,75.6 L228.8,76.8 L229.5,77.9 L230.1,79.1 L230.8,80.3 L231.5,81.5 L232.2,82.8 L232.9,84.0 L233.5,85.3 L234.2,86.6 L234.8,88.0 L235.5,89.3 L236.1,90.7 L236.8,92.0 L237.4,93.4 L238.0,94.9 L238.6,96.3 L239.2,97.7 L239.8,99.2 L240.4,100.7 L241.0,102.2 L241.6,103.7 L242.2,105.2 L242.7,106.7 L243.3,108.3 L243.8,109.8 L244.4,111.4 L244.9,113.0 L245.4,114.6 L245.9,116.2 L246.4,117.8 L246.9,119.4 L247.4,121.1 L247.8,122.7 L248.3,124.4 L248.8,126.0 L249.2,127.7 L249.6,129.4 L250.0,131.1 L250.4,132.8 L250.8,134.5 L251.2,136.2 L251.6,137.9 L252.0,139.6 L252.3,141.3 L252.7,143.0 L253.0,144.7 L253.3,146.4 L253.6,148.1 L253.9,149.8 L254.2,151.6 L254.5,153.3 L254.7,155.0 L255.0,156.7 L255.2,158.4 L255.4,160.1 L255.6,161.8 L255.8,163.5 L256.0,165.2 L256.2,166.9 L256.3,168.6 L256.5,170.3 L256.6,172.0 L256.7,173.7 L256.9,175.3 L256.9,177.0 L257.0,178.6 L257.1,180.3 L257.2,181.9 L257.2,183.5 L257.2,185.1 L257.3,186.7 L257.3,188.3 L257.3,189.9" fill="none" stroke="#56B4E9" stroke-width="2.5"/>
+  <path d="M234.2,248.1 L233.5,248.2 L232.9,248.3 L232.2,248.4 L231.5,248.4 L230.8,248.4 L230.1,248.3 L229.5,248.3 L228.8,248.2 L228.1,248.0 L227.4,247.9 L226.6,247.7 L225.9,247.5 L225.2,247.2 L224.5,246.9 L223.8,246.6 L223.1,246.3 L222.3,245.9 L221.6,245.5 L220.9,245.1 L220.2,244.6 L219.4,244.1 L218.7,243.6 L217.9,243.1 L217.2,242.5 L216.5,241.9 L215.7,241.3 L215.0,240.6 L214.3,239.9 L213.5,239.2 L212.8,238.5 L212.1,237.7 L211.3,236.9 L210.6,236.1 L209.8,235.3 L209.1,234.4 L208.4,233.5 L207.7,232.6 L206.9,231.7 L206.2,230.7 L205.5,229.7 L204.8,228.7 L204.1,227.6 L203.4,226.6 L202.6,225.5 L201.9,224.4 L201.2,223.2 L200.5,222.1 L199.9,220.9 L199.2,219.7 L198.5,218.5 L197.8,217.2 L197.1,216.0 L196.5,214.7 L195.8,213.4 L195.2,212.0 L194.5,210.7 L193.9,209.3 L193.2,208.0 L192.6,206.6 L192.0,205.1 L191.4,203.7 L190.8,202.3 L190.2,200.8 L189.6,199.3 L189.0,197.8 L188.4,196.3 L187.8,194.8 L187.3,193.3 L186.7,191.7 L186.2,190.2 L185.6,188.6 L185.1,187.0 L184.6,185.4 L184.1,183.8 L183.6,182.2 L183.1,180.6 L182.6,178.9 L182.2,177.3 L181.7,175.6 L181.2,174.0 L180.8,172.3 L180.4,170.6 L180.0,168.9 L179.6,167.2 L179.2,165.5 L178.8,163.8 L178.4,162.1 L178.0,160.4 L177.7,158.7 L177.3,157.0 L177.0,155.3 L176.7,153.6 L176.4,151.9 L176.1,150.2 L175.8,148.4 L175.5,146.7 L175.3,145.0 L175.0,143.3 L174.8,141.6 L174.6,139.9 L174.4,138.2 L174.2,136.5 L174.0,134.8 L173.8,133.1 L173.7,131.4 L173.5,129.7 L173.4,128.0 L173.3,126.3 L173.1,124.7 L173.1,123.0 L173.0,121.4 L172.9,119.7 L172.8,118.1 L172.8,116.5 L172.8,114.9 L172.7,113.3 L172.7,111.7 L172.7,110.1 L172.8,108.6 L172.8,107.0 L172.8,105.5 L172.9,103.9 L173.0,102.4 L173.1,100.9 L173.1,99.5 L173.3,98.0 L173.4,96.5 L173.5,95.1 L173.7,93.7 L173.8,92.3 L174.0,90.9 L174.2,89.5 L174.4,88.2 L174.6,86.9 L174.8,85.6 L175.0,84.3 L175.3,83.0 L175.5,81.8 L175.8,80.5 L176.1,79.3 L176.4,78.1 L176.7,77.0 L177.0,75.8 L177.3,74.7 L177.7,73.6 L178.0,72.6 L178.4,71.5 L178.8,70.5 L179.2,69.5 L179.6,68.5 L180.0,67.6 L180.4,66.6 L180.8,65.7 L181.2,64.9 L181.7,64.0 L182.2,63.2 L182.6,62.4 L183.1,61.6 L183.6,60.9 L184.1,60.2 L184.6,59.5 L185.1,58.8 L185.6,58.2 L186.2,57.6 L186.7,57.0 L187.3,56.5 L187.8,56.0 L188.4,55.5 L189.0,55.0 L189.6,54.6 L190.2,54.2 L190.8,53.8 L191.4,53.4 L192.0,53.1 L192.6,52.8 L193.2,52.6 L193.9,52.4 L194.5,52.2 L195.2,52.0 L195.8,51.9" fill="none" stroke="#56B4E9" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.75"/>
+  <path d="M115.0,150.7 L115.1,151.5 L115.1,152.2 L115.2,152.9 L115.4,153.7 L115.5,154.4 L115.7,155.2 L116.0,155.9 L116.2,156.6 L116.5,157.3 L116.8,158.1 L117.2,158.8 L117.6,159.5 L118.0,160.2 L118.4,160.9 L118.9,161.6 L119.4,162.4 L119.9,163.1 L120.4,163.8 L121.0,164.5 L121.6,165.1 L122.3,165.8 L122.9,166.5 L123.6,167.2 L124.4,167.9 L125.1,168.5 L125.9,169.2 L126.7,169.8 L127.5,170.5 L128.4,171.1 L129.3,171.8 L130.2,172.4 L131.1,173.0 L132.1,173.6 L133.1,174.2 L134.1,174.8 L135.1,175.4 L136.2,176.0 L137.3,176.6 L138.4,177.2 L139.5,177.7 L140.7,178.3 L141.9,178.8 L143.1,179.4 L144.3,179.9 L145.5,180.4 L146.8,180.9 L148.1,181.4 L149.4,181.9 L150.7,182.4 L152.1,182.8 L153.4,183.3 L154.8,183.8 L156.2,184.2 L157.6,184.6 L159.1,185.0 L160.5,185.4 L162.0,185.8 L163.5,186.2 L165.0,186.6 L166.5,187.0 L168.1,187.3 L169.6,187.7 L171.2,188.0 L172.7,188.3 L174.3,188.6 L175.9,188.9 L177.5,189.2 L179.2,189.5 L180.8,189.7 L182.4,190.0 L184.1,190.2 L185.8,190.4 L187.4,190.6 L189.1,190.8 L190.8,191.0 L192.5,191.2 L194.2,191.3 L195.9,191.5 L197.6,191.6 L199.4,191.7 L201.1,191.9 L202.8,191.9 L204.5,192.0 L206.3,192.1 L208.0,192.2 L209.8,192.2 L211.5,192.2 L213.3,192.3 L215.0,192.3 L216.7,192.3 L218.5,192.2 L220.2,192.2 L222.0,192.2 L223.7,192.1 L225.5,192.0 L227.2,191.9 L228.9,191.9 L230.6,191.7 L232.4,191.6 L234.1,191.5 L235.8,191.3 L237.5,191.2 L239.2,191.0 L240.9,190.8 L242.6,190.6 L244.2,190.4 L245.9,190.2 L247.6,190.0 L249.2,189.7 L250.8,189.5 L252.5,189.2 L254.1,188.9 L255.7,188.6 L257.3,188.3 L258.8,188.0 L260.4,187.7 L261.9,187.3 L263.5,187.0 L265.0,186.6 L266.5,186.2 L268.0,185.8 L269.5,185.4 L270.9,185.0 L272.4,184.6 L273.8,184.2 L275.2,183.8 L276.6,183.3 L277.9,182.8 L279.3,182.4 L280.6,181.9 L281.9,181.4 L283.2,180.9 L284.5,180.4 L285.7,179.9 L286.9,179.4 L288.1,178.8 L289.3,178.3 L290.5,177.7 L291.6,177.2 L292.7,176.6 L293.8,176.0 L294.9,175.4 L295.9,174.8 L296.9,174.2 L297.9,173.6 L298.9,173.0 L299.8,172.4 L300.7,171.8 L301.6,171.1 L302.5,170.5 L303.3,169.8 L304.1,169.2 L304.9,168.5 L305.6,167.9 L306.4,167.2 L307.1,166.5 L307.7,165.8 L308.4,165.1 L309.0,164.5 L309.6,163.8 L310.1,163.1 L310.6,162.4 L311.1,161.6 L311.6,160.9 L312.0,160.2 L312.4,159.5 L312.8,158.8 L313.2,158.1 L313.5,157.3 L313.8,156.6 L314.0,155.9 L314.3,155.2 L314.5,154.4 L314.6,153.7 L314.8,152.9 L314.9,152.2 L314.9,151.5 L315.0,150.7 L315.0,150.0 L315.0,149.3" fill="none" stroke="#1f2937" stroke-width="2.5"/>
+  <path d="M315.0,149.3 L314.9,148.5 L314.9,147.8 L314.8,147.1 L314.6,146.3 L314.5,145.6 L314.3,144.8 L314.0,144.1 L313.8,143.4 L313.5,142.7 L313.2,141.9 L312.8,141.2 L312.4,140.5 L312.0,139.8 L311.6,139.1 L311.1,138.4 L310.6,137.6 L310.1,136.9 L309.6,136.2 L309.0,135.5 L308.4,134.9 L307.7,134.2 L307.1,133.5 L306.4,132.8 L305.6,132.1 L304.9,131.5 L304.1,130.8 L303.3,130.2 L302.5,129.5 L301.6,128.9 L300.7,128.2 L299.8,127.6 L298.9,127.0 L297.9,126.4 L296.9,125.8 L295.9,125.2 L294.9,124.6 L293.8,124.0 L292.7,123.4 L291.6,122.8 L290.5,122.3 L289.3,121.7 L288.1,121.2 L286.9,120.6 L285.7,120.1 L284.5,119.6 L283.2,119.1 L281.9,118.6 L280.6,118.1 L279.3,117.6 L277.9,117.2 L276.6,116.7 L275.2,116.2 L273.8,115.8 L272.4,115.4 L270.9,115.0 L269.5,114.6 L268.0,114.2 L266.5,113.8 L265.0,113.4 L263.5,113.0 L261.9,112.7 L260.4,112.3 L258.8,112.0 L257.3,111.7 L255.7,111.4 L254.1,111.1 L252.5,110.8 L250.8,110.5 L249.2,110.3 L247.6,110.0 L245.9,109.8 L244.2,109.6 L242.6,109.4 L240.9,109.2 L239.2,109.0 L237.5,108.8 L235.8,108.7 L234.1,108.5 L232.4,108.4 L230.6,108.3 L228.9,108.1 L227.2,108.1 L225.5,108.0 L223.7,107.9 L222.0,107.8 L220.2,107.8 L218.5,107.8 L216.7,107.7 L215.0,107.7 L213.3,107.7 L211.5,107.8 L209.8,107.8 L208.0,107.8 L206.3,107.9 L204.5,108.0 L202.8,108.1 L201.1,108.1 L199.4,108.3 L197.6,108.4 L195.9,108.5 L194.2,108.7 L192.5,108.8 L190.8,109.0 L189.1,109.2 L187.4,109.4 L185.8,109.6 L184.1,109.8 L182.4,110.0 L180.8,110.3 L179.2,110.5 L177.5,110.8 L175.9,111.1 L174.3,111.4 L172.7,111.7 L171.2,112.0 L169.6,112.3 L168.1,112.7 L166.5,113.0 L165.0,113.4 L163.5,113.8 L162.0,114.2 L160.5,114.6 L159.1,115.0 L157.6,115.4 L156.2,115.8 L154.8,116.2 L153.4,116.7 L152.1,117.2 L150.7,117.6 L149.4,118.1 L148.1,118.6 L146.8,119.1 L145.5,119.6 L144.3,120.1 L143.1,120.6 L141.9,121.2 L140.7,121.7 L139.5,122.3 L138.4,122.8 L137.3,123.4 L136.2,124.0 L135.1,124.6 L134.1,125.2 L133.1,125.8 L132.1,126.4 L131.1,127.0 L130.2,127.6 L129.3,128.2 L128.4,128.9 L127.5,129.5 L126.7,130.2 L125.9,130.8 L125.1,131.5 L124.4,132.1 L123.6,132.8 L122.9,133.5 L122.3,134.2 L121.6,134.9 L121.0,135.5 L120.4,136.2 L119.9,136.9 L119.4,137.6 L118.9,138.4 L118.4,139.1 L118.0,139.8 L117.6,140.5 L117.2,141.2 L116.8,141.9 L116.5,142.7 L116.2,143.4 L116.0,144.1 L115.7,144.8 L115.5,145.6 L115.4,146.3 L115.2,147.1 L115.1,147.8 L115.1,148.5 L115.0,149.3 L115.0,150.0 L115.0,150.7" fill="none" stroke="#1f2937" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.75"/>
+  <circle cx="124.4" cy="167.9" r="3.5" fill="#1f2937" stroke="#1f2937" stroke-width="1.3"/>
+  <text x="110.4" y="186.9" text-anchor="middle" font-size="14" fill="#1f2937" font-weight="bold" stroke="#fff" stroke-width="4" paint-order="stroke">P</text>
+  <circle cx="305.6" cy="132.1" r="3.5" fill="#fff" stroke="#1f2937" stroke-width="1.3"/>
+  <text x="319.6" y="125.1" text-anchor="middle" font-size="14" fill="#1f2937" font-weight="bold" stroke="#fff" stroke-width="4" paint-order="stroke">R</text>
+  <circle cx="172.7" cy="111.7" r="3.5" fill="#fff" stroke="#1f2937" stroke-width="1.3"/>
+  <text x="159.7" y="105.7" text-anchor="middle" font-size="14" fill="#1f2937" font-weight="bold" stroke="#fff" stroke-width="4" paint-order="stroke">Q</text>
+  <circle cx="257.3" cy="188.3" r="3.5" fill="#1f2937" stroke="#1f2937" stroke-width="1.3"/>
+  <text x="270.3" y="204.3" text-anchor="middle" font-size="14" fill="#1f2937" font-weight="bold" stroke="#fff" stroke-width="4" paint-order="stroke">S</text>
+  <text x="66.2" y="169.5" text-anchor="middle" font-size="12" fill="#1f2937" stroke="#fff" stroke-width="4" paint-order="stroke">to the Moon</text>
+  <text x="217.0" y="42.0" text-anchor="middle" font-size="13" fill="#2b7bb0" stroke="#fff" stroke-width="4" paint-order="stroke">the largest ring</text>
+  <text x="127.2" y="110.7" text-anchor="end" font-size="13" fill="#2b7bb0" stroke="#fff" stroke-width="4" paint-order="stroke">a small ring</text>
+  <path d="M344.9,222.4 Q317.3,193.9 286.9,184.7" fill="none" stroke="#6b7280" stroke-width="1.2"/><path d="M279.3,182.4 L287.9,181.3 L285.9,188.0 Z" fill="#6b7280"/>
+  <text x="328.9" y="235.4" text-anchor="middle" font-size="13" fill="#1f2937" stroke="#fff" stroke-width="4" paint-order="stroke">the circle we draw</text>
+  <path d="M60.4,235.8 Q65.0,205.7 81.5,190.3" fill="none" stroke="#6b7280" stroke-width="1.2"/><path d="M87.4,184.8 L83.9,192.9 L79.1,187.7 Z" fill="#6b7280"/>
+  <text x="12.0" y="248.8" text-anchor="start" font-size="13" fill="#1f2937" stroke="#fff" stroke-width="4" paint-order="stroke">the plane of our pictures</text>
+  <text x="422.0" y="292.0" text-anchor="end" font-size="12" fill="#6b7280" stroke="#fff" stroke-width="4" paint-order="stroke">dashed and hollow: hidden by the ball</text>
+  </svg>
+</div>
+</div>
+</div>
+<div class="formula">\[
+\begin{aligned}
+g\,h - \frac{A}{d_\text{o}}\left(x^2 - \frac{y^2}{2}\right) &= \text{constant} && \text{(the sea surface)}\\
+h &= \frac{A}{g}\,\frac{x^2 - y^2/2}{d_\text{o}} && (\text{constant} = 0)\\
+h_\text{P} = h_\text{R} &= +\frac{A}{g}R_\text{e}\,\frac{R_\text{e}}{d_\text{o}} && (\text{at points P and R, }x = \mp R_\text{e},\ y = 0)\\
+h_\text{Q} = h_\text{S} &= -\frac{1}{2}\,\frac{A}{g}R_\text{e}\,\frac{R_\text{e}}{d_\text{o}} && (\text{at points Q and S, }x = 0,\ y = R_\text{e})
+\end{aligned}
+\]</div>
+<p>Now we plug in numbers: \((A/g)R_\text{e} = 21.6\ \text{m}\) from section 1, \(R_\text{e} = 6370\ \text{km}\) and \(d_\text{o} = 384{,}000\ \text{km}\).</p>
+<div class="formula">\[ \frac{A}{g}R_\text{e}\,\frac{R_\text{e}}{d_\text{o}} = 21.6\ \text{m}\times\frac{6370\ \text{km}}{384{,}000\ \text{km}} \approx 36\ \text{cm} \]</div>
+<p>So the sea is about 36 cm high at P and R and about 18 cm low at Q and S: 54 cm from low tide to high tide. That's a LOT better than the 43 m we saw above! Taylor gets the same 54 cm a little
+  differently: instead of expanding \(U_\text{tid}\) in \(x\) and \(y\), he evaluates it at just P and Q, uses the binomial approximation on each, and sets the difference equal to
+  \(mgh\) (his 9.14 to 9.18). His \(h\) is the whole 54 cm from low tide to high tide, our \(h_\text{P} - h_\text{Q}\).</p>
+<div class="box">The 54 cm is for the Moon alone, for an ocean that covers the whole Earth and has settled into its equilibrium shape (the equilibrium tide). The Sun alone gives 25 cm from low tide to high tide by the same formula (Taylor's 9.20). When the Sun and Moon line up, the two add to about 79 cm, and when they are at right angles they partly cancel to about 29 cm. Real oceans have continents in the way, and real water sloshes and lags behind the Moon. All of that is beyond the scope of this writeup.</div>
+<p><b>So, better physics wins!</b> The Earth falling toward the Moon cancels almost all of the Moon's pull.<sup><a href="#fn4" id="fr4">4</a></sup></p>
+
+<!-- ======================================================== 3 -->
+<h2>3. What does it look like in an inertial frame?</h2>
+<p>But this is <span class="spooky"><span class="sr-only">deeply weird</span><span aria-hidden="true"><span class="l" style="--i:0">d</span><span class="l" style="--i:1">e</span><span class="l" style="--i:2">e</span><span class="l" style="--i:3">p</span><span class="l" style="--i:4">l</span><span class="l" style="--i:5">y</span><span class="l" style="--i:6">&nbsp;</span><span class="l" style="--i:7">w</span><span class="l" style="--i:8">e</span><span class="l" style="--i:9">i</span><span class="l" style="--i:10">r</span><span class="l" style="--i:11">d</span></span><i class="d" style="left:8%;--len:0.34em;--t:5.2s;--d:-1.0s"></i><i class="d" style="left:19%;--len:0.55em;--t:6.8s;--d:-4.6s"></i><i class="d" style="left:33%;--len:0.28em;--t:4.4s;--d:-2.9s"></i><i class="d" style="left:47%;--len:0.62em;--t:7.6s;--d:-0.4s"></i><i class="d" style="left:63%;--len:0.40em;--t:5.8s;--d:-3.7s"></i><i class="d" style="left:76%;--len:0.30em;--t:4.9s;--d:-1.8s"></i><i class="d" style="left:90%;--len:0.50em;--t:6.3s;--d:-5.5s"></i></span>. In particular, the figure we got for the tidal force is really weird:</p>
+<div class="figcap"><span class="figsame" data-fig="fig-tidal"></span></div>
+<svg class="diagram" viewBox="0 0 520 362" style="max-width:470px;margin:0 auto" role="img" aria-label="The tidal force alone, in the Earth's frame: green arrows at eight points around the Earth, outward at P and R and inward at Q and S, with the two-bulge sea level drawn in blue. The Moon is to the left.">
+  <text x="14" y="26" font-size="16" font-weight="bold">the Earth's frame</text>
+  <text x="506" y="24" text-anchor="end" font-size="13">outward at P and R</text><text x="506" y="41" text-anchor="end" font-size="13">inward at Q and S</text>
+  <circle cx="300" cy="158" r="80" fill="#E8EEF4" stroke="#4A5568" stroke-width="1.5"/>
+  <polygon points="385.4,158.0 385.3,153.5 384.9,149.1 384.2,144.7 383.2,140.3 382.0,136.0 380.6,131.8 378.8,127.7 376.9,123.8 374.7,119.9 372.3,116.2 369.8,112.7 367.0,109.3 364.0,106.1 360.9,103.1 357.7,100.3 354.3,97.7 350.8,95.3 347.2,93.0 343.5,91.0 339.7,89.2 335.9,87.5 332.0,86.1 328.1,84.8 324.1,83.7 320.1,82.8 316.1,82.1 312.1,81.6 308.1,81.2 304.0,81.0 300.0,81.0 296.0,81.1 291.9,81.4 287.9,81.8 283.9,82.4 280.0,83.2 276.0,84.2 272.1,85.3 268.2,86.5 264.3,88.0 260.5,89.6 256.8,91.4 253.1,93.4 249.4,95.6 245.9,97.9 242.5,100.5 239.2,103.2 236.0,106.1 232.9,109.3 230.0,112.6 227.3,116.0 224.8,119.7 222.5,123.5 220.4,127.5 218.6,131.6 217.0,135.8 215.7,140.1 214.7,144.5 214.0,149.0 213.5,153.5 213.4,158.0 213.5,162.5 214.0,167.0 214.7,171.5 215.7,175.9 217.0,180.2 218.6,184.4 220.4,188.5 222.5,192.5 224.8,196.3 227.3,200.0 230.0,203.4 232.9,206.7 236.0,209.9 239.2,212.8 242.5,215.5 245.9,218.1 249.4,220.4 253.1,222.6 256.8,224.6 260.5,226.4 264.3,228.0 268.2,229.5 272.1,230.7 276.0,231.8 280.0,232.8 283.9,233.6 287.9,234.2 291.9,234.6 296.0,234.9 300.0,235.0 304.0,235.0 308.1,234.8 312.1,234.4 316.1,233.9 320.1,233.2 324.1,232.3 328.1,231.2 332.0,229.9 335.9,228.5 339.7,226.8 343.5,225.0 347.2,223.0 350.8,220.7 354.3,218.3 357.7,215.7 360.9,212.9 364.0,209.9 367.0,206.7 369.8,203.3 372.3,199.8 374.7,196.1 376.9,192.2 378.8,188.3 380.6,184.2 382.0,180.0 383.2,175.7 384.2,171.3 384.9,166.9 385.3,162.5 385.4,158.0" fill="none" stroke="#56B4E9" stroke-width="3"/>
+  <circle cx="52" cy="158" r="15" fill="#BDBDBD" stroke="#4A5568" stroke-width="1.5"/>
+  <text x="84" y="164" text-anchor="middle" font-size="18" font-weight="bold" fill="#4A5568">//</text>
+  <text x="52" y="192" text-anchor="middle" font-size="14">Moon</text>
+  <line x1="380.0" y1="158.0" x2="425.8" y2="158.0" stroke="#009E73" stroke-width="3.5" marker-end="url(#tg)"/>
+  <line x1="356.6" y1="101.4" x2="391.8" y2="116.6" stroke="#009E73" stroke-width="3.5" marker-end="url(#tg)"/>
+  <line x1="300.0" y1="78.0" x2="304.0" y2="104.0" stroke="#009E73" stroke-width="3.5" marker-end="url(#tg)"/>
+  <line x1="243.4" y1="101.4" x2="204.4" y2="124.6" stroke="#009E73" stroke-width="3.5" marker-end="url(#tg)"/>
+  <line x1="220.0" y1="158.0" x2="158.0" y2="158.0" stroke="#009E73" stroke-width="3.5" marker-end="url(#tg)"/>
+  <line x1="243.4" y1="214.6" x2="204.4" y2="191.4" stroke="#009E73" stroke-width="3.5" marker-end="url(#tg)"/>
+  <line x1="300.0" y1="238.0" x2="304.0" y2="212.0" stroke="#009E73" stroke-width="3.5" marker-end="url(#tg)"/>
+  <line x1="356.6" y1="214.6" x2="391.8" y2="199.4" stroke="#009E73" stroke-width="3.5" marker-end="url(#tg)"/>
+  <circle cx="380.0" cy="158.0" r="4" fill="#56B4E9" stroke="#4A5568" stroke-width="1"/>
+  <circle cx="356.6" cy="101.4" r="4" fill="#56B4E9" stroke="#4A5568" stroke-width="1"/>
+  <circle cx="300.0" cy="78.0" r="4" fill="#56B4E9" stroke="#4A5568" stroke-width="1"/>
+  <circle cx="243.4" cy="101.4" r="4" fill="#56B4E9" stroke="#4A5568" stroke-width="1"/>
+  <circle cx="220.0" cy="158.0" r="4" fill="#56B4E9" stroke="#4A5568" stroke-width="1"/>
+  <circle cx="243.4" cy="214.6" r="4" fill="#56B4E9" stroke="#4A5568" stroke-width="1"/>
+  <circle cx="300.0" cy="238.0" r="4" fill="#56B4E9" stroke="#4A5568" stroke-width="1"/>
+  <circle cx="356.6" cy="214.6" r="4" fill="#56B4E9" stroke="#4A5568" stroke-width="1"/>
+  <circle cx="300" cy="158" r="3" fill="#1f2937"/><text x="308" y="176" font-size="15" font-weight="bold">O</text>
+  <text x="232" y="178" text-anchor="middle" font-size="15" font-weight="bold">P</text>
+  <text x="368" y="178" text-anchor="middle" font-size="15" font-weight="bold">R</text>
+  <text x="314" y="100" text-anchor="middle" font-size="15" font-weight="bold">Q</text>
+  <text x="314" y="226" text-anchor="middle" font-size="15" font-weight="bold">S</text>
+  <foreignObject x="398" y="96" width="80" height="32"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:16px;line-height:32px;color:#009E73">\(\overrightharpoon{\mathbf{F}}_\text{tid}\)</div></foreignObject>
+  <text x="512" y="282" text-anchor="end" font-size="12" fill="#6b7280">Moon not to scale; arrows (not to scale) and sea level are for a Moon 10 <tspan font-style="italic">R</tspan><tspan font-size="9" dy="3">e</tspan><tspan dy="-3"> away</tspan></text>
+  <text x="512" y="299" text-anchor="end" font-size="12" fill="#6b7280">sea height exaggerated x 6060: there, high tide is really 126 m above low tide at P</text>
+  <text x="512" y="316" text-anchor="end" font-size="12" fill="#6b7280">and 110 m at R (the exact pull makes the bulge at P a little bigger; section 3),</text>
+  <text x="512" y="333" text-anchor="end" font-size="12" fill="#6b7280">and 54 cm at the true 60 <tspan font-style="italic">R</tspan><tspan font-size="9" dy="3">e</tspan></text>
+  <text x="8" y="352" font-size="12" fill="#6b7280">after Taylor's Fig. 9.4</text>
+  <path d="M437.0,143.0 Q411.3,136.6 392.9,139.1" fill="none" stroke="#6b7280" stroke-width="1.2"/><path d="M385.0,140.2 L392.5,135.6 L393.4,142.6 Z" fill="#6b7280"/>
+  <text x="441" y="148" font-size="13" fill="#2b7bb0">sea level</text>
+</svg>
+<p>The idea that the Moon is creating a <i>repulsive</i> force on the far side of the Earth just doesn't sit well with us. On the one hand, the physics is the physics, and that's what it feels like to be in a non-inertial frame. On the other hand, we should definitely be able to take a step back and see what things look like in the inertial frame.</p>
+<p>We start with the forces, then let the Earth fall, then let it orbit, and then put the ocean back.</p>
+
+<h3 style="margin-top:18px">What are the forces?</h3>
+<p>Here is the Moon's pull on each little droplet of water in the ocean.</p>
+<div class="pair">
+  <div class="pane">
+    <div class="figcap"><span class="figsame" data-fig="fig-droplet"></span>: A droplet of water and the Moon</div>
+    <svg class="diagram" viewBox="0 0 520 340" role="img" aria-label="Taylor's Fig. 9.3: the Moon, the Earth with center O and x and y axes, and a droplet of water of mass m just above the Earth's surface; vectors d_o from the Moon to O, d from the Moon to m, and r from O to m.">
+      <!-- Taylor Fig. 9.3. Moon at (70,215); Earth center O at (370,215), radius 100;
+           droplet m a little above the surface: radius 115 at 118 deg, (316, 113.5) -->
+      <circle cx="370" cy="215" r="100" fill="#E8EEF4" stroke="#4A5568" stroke-width="1.5"/>
+      <!-- x and y axes through O (x points away from the Moon) -->
+      <line x1="370" y1="215" x2="492" y2="215" stroke="#6b7280" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#hg)"/>
+      <text x="500" y="220" font-size="16" font-style="italic" fill="#6b7280">x</text>
+      <line x1="370" y1="215" x2="370" y2="34" stroke="#6b7280" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#hg)"/>
+      <text x="378" y="38" font-size="16" font-style="italic" fill="#6b7280">y</text>
+      <circle cx="70" cy="215" r="26" fill="#BDBDBD" stroke="#4A5568" stroke-width="1.5"/>
+      <text x="70" y="261" text-anchor="middle" font-size="15">Moon, M<tspan font-size="11" dy="4">m</tspan></text>
+      <!-- d_o: Moon -> O -->
+      <line x1="70" y1="215" x2="366" y2="215" stroke="#1f2937" stroke-width="2" marker-end="url(#hd)"/>
+      <foreignObject x="175" y="221" width="80" height="32"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:16px;line-height:32px;color:#1f2937">\(\overrightharpoon{\mathbf{d}}_\text{o}\)</div></foreignObject>
+      <!-- d: Moon -> m -->
+      <line x1="70" y1="215" x2="309.5" y2="116.2" stroke="#1f2937" stroke-width="2" marker-end="url(#hd)"/>
+      <foreignObject x="142" y="132" width="80" height="32"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:16px;line-height:32px;color:#1f2937">\(\overrightharpoon{\mathbf{d}}\)</div></foreignObject>
+      <!-- r: O -> m -->
+      <line x1="370" y1="215" x2="319.3" y2="119.7" stroke="#1f2937" stroke-width="2" marker-end="url(#hd)"/>
+      <foreignObject x="316" y="147" width="80" height="32"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:16px;line-height:32px;color:#1f2937">\(\overrightharpoon{\mathbf{r}}\)</div></foreignObject>
+      <!-- the Moon's pull on m, along -d (drawn beside d) -->
+      <line x1="311" y1="101.5" x2="244.4" y2="129" stroke="#0072B2" stroke-width="3" marker-end="url(#hb5)"/>
+      <foreignObject x="210" y="70" width="80" height="32"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:16px;line-height:32px;color:#0072B2">\(\overrightharpoon{\mathbf{F}}_\text{moon}\)</div></foreignObject>
+      <!-- droplet and center -->
+      <circle cx="316" cy="113.5" r="6" fill="#56B4E9" stroke="#4A5568"/>
+      <text x="327" y="104" font-size="17" font-style="italic">m</text>
+      <circle cx="370" cy="215" r="3.5" fill="#1f2937"/>
+      <text x="378" y="235" font-size="15" font-weight="bold">O</text>
+      <text x="370" y="268" text-anchor="middle" font-size="15">Earth, M<tspan font-size="11" dy="4">e</tspan></text>
+      <text x="512" y="332" text-anchor="end" font-size="12" fill="#6b7280">after Taylor's Fig. 9.3; not to scale</text>
+    </svg>
+    <div class="formula">
+      \[ {\color{#0072B2}\overrightharpoon{\mathbf{F}}_\text{moon}} = -\frac{G M_\text{m}\, m}{d^2}\,\hat{\mathbf{d}} \]
+    </div>
+    <p>As before, \(\overrightharpoon{\mathbf{r}}\) is the position of the droplet <i>m</i>, near the Earth's surface, relative to the Earth's center O,
+      \(\overrightharpoon{\mathbf{d}}\) is its position relative to the Moon, and \(\overrightharpoon{\mathbf{d}}_\text{o}\) is the position of
+      the Earth's center relative to the Moon. \(\hat{\mathbf{d}}\), the unit vector along \(\overrightharpoon{\mathbf{d}}\), points from the Moon to <i>m</i>, so the minus sign
+      makes the pull point toward the Moon.</p>
+  </div>
+
+  <div class="pane">
+    <div class="figcap"><span class="fignum" id="fig-pull"></span>: The pull at points around the Earth</div>
+    <canvas id="cv1" role="img" width="520" height="440" aria-label="The Moon's pull at eight points around the Earth, with a slider for the Moon's distance"></canvas>
+    <div class="controls">
+      <label for="dist">Moon distance <i>d</i><sub>o</sub></label>
+      <input id="dist" type="range" min="3" max="60.3" step="0.1" value="3">
+      <button id="truedist">true distance</button>
+    </div>
+    <div class="readout" id="readout1"></div>
+    <p>Drag the slider out to the Moon's true distance, about \(60\,R_\text{e}\) (or click "true distance"). The arrows become nearly horizontal and nearly
+      the same length: the Moon pulls every part of the Earth almost the same way ... but the subtle differences between the pull on the near and far sides of the Earth give us tides.</p>
+    <div class="box">Arrows are rescaled at each distance so that the pull at the Earth's center, \(\overrightharpoon{\mathbf{A}}\), is always drawn
+      the same length (dashed); the pulls themselves shrink as 1/<i>d</i><sup>2</sup> (the true value is in the readout).
+      Arrows are drawn as the force on each kilogram of water. The Earth's own gravity is not drawn.</div>
+  </div>
+</div>
+
+<h3 style="margin-top:18px">The same pull acts on the Earth</h3>
+<p>In section 1, we held the Earth fixed. Really, the Earth and the Moon orbit
+  their combined center of mass. That means they are constantly falling toward each other, but missing (remember all of the clever arguments about satellite orbits, etc., from intro physics). We simplify
+  that a bit by looking at what happens if the Earth just falls straight toward the Moon. Its center falls with
+  \(\overrightharpoon{\mathbf{A}} = -G M_\text{m}\,\hat{\mathbf{d}}_\text{o}/d_\text{o}^2\),
+  the Moon's pull per kilogram at O. <b>CLICK THE PLAY BUTTON! This is the whole reason I wrote this article!!</b></p>
+
+<div class="figcap"><span class="fignum" id="fig-fall"></span></div>
+<canvas id="cv" role="img" width="1040" height="360" aria-label="Animation: Earth and a ring of free droplets falling toward the Moon, with arrows for the Moon's pull and the acceleration of the Earth's center at P, Q, R and S, and trails behind P, O, R, Q and S"></canvas>
+<div class="controls">
+  <button id="play" class="primary">Play</button>
+  <input id="time" type="range" min="0" max="1000" value="0" aria-label="time">
+  <button id="reset">Reset</button>
+</div>
+<div class="controls">
+  <span>Watch from:</span>
+  <label><input type="radio" name="view" value="inertial" checked> inertial frame</label>
+  <label><input type="radio" name="view" value="ride"> the Earth's frame</label>
+  <label><input type="checkbox" id="arrows" checked> arrows</label>
+  <label><input type="checkbox" id="trails" checked> trails</label>
+</div>
+<div class="readout" id="readout"></div>
+<ul class="steps">
+  <li>Everything falls left.</li>
+  <li><b>P</b> is pulled harder than the Earth's center, so it falls faster and pulls ahead of the Earth: the near bulge.</li>
+  <li><b>R</b> is pulled less than the Earth's center, so it falls slower and is left behind: the far bulge.</li>
+  <li><b>Q</b> and <b>S</b> are pulled about as hard as the Earth's center, but each one is pulled straight at the Moon, so its pull is tilted a little toward the Earth-Moon line. As they fall they drift in toward that line, and so toward O: this looks just like squeezing the ocean from the top and bottom.</li>
+  <li><b>Try switching to the Earth's frame</b> (section 2), where the Earth's center stays fixed.</li>
+</ul>
+<p>So, in the inertial frame, nothing pushes the far side away from the Moon. The Moon pulls the far-side water a little less than it pulls the Earth's center, so the Earth falls toward the Moon faster than that water does and leaves it behind. In the Earth's frame, that looks like a push away from the Moon.</p>
+<div class="box">
+  <ul class="steps">
+    <li>Moon at 10 <i>R</i><sub>e</sub> (true distance 60 <i>R</i><sub>e</sub>), held in place by fiat. Really the Moon falls too: the Earth and Moon pull on each other equally hard (Newton's third law), but the Moon has 1/81 of the Earth's mass, so it gets 81 times the Earth's acceleration and does most of the falling. That would close the gap much faster and give far smaller stretches (a stretch is how far P pulls ahead of the Earth and R falls behind it).</li>
+    <li>Two things make this a useful picture anyway. At any given separation, the pattern would look just like what we've drawn. More importantly, the real "falling" is orbiting: we get this same acceleration without the distance changing.</li>
+    <li>So the times and distances in the readout belong to this thought experiment only.</li>
+    <li>The droplets in the animation move freely, with the Earth's gravity left out, so we see only the Moon's pull on them.</li>
+    <li>Real water in the ocean doesn't fall freely like these droplets, but the effect is the same. The tidal force pushes the water sideways along the surface, toward P and R, until the surface has constant potential energy again (the section 2 argument). And we get the same 36 cm bulge we found in section 2.</li>
+    <li>Positions are to scale for a Moon at 10 <i>R</i><sub>e</sub>, which makes the tidal force about 220 times stronger at the start than at the true 60 <i>R</i><sub>e</sub>; the green tidal-force arrows in the Earth's frame are drawn x 3.</li>
+    <li>The trails are the paths of P, O, R, Q and S so far. In the inertial frame, the open marks on them (squares for P, diamonds for R, filled dots for O, circles for Q and S) are 2.5 hours apart, so wider spacing means faster.</li>
+    <li>P ends up farther ahead than R ends up behind. The near stretch is always bigger than the far one; our 36 cm at both P and R in section 2 is the second-order answer, which leaves that difference out. With the Moon this close the difference is big (about 40% by the end). At the true 60 <i>R</i><sub>e</sub> it is about 5% in the tidal force, and about 3% in the heights.</li>
+  </ul>
+</div>
+
+<h3 style="margin-top:18px">What changes when they orbit instead</h3>
+<p>Letting the Earth and Moon orbit their center of mass changes the picture a bit, but it stays essentially the same.
+  The center of mass is inside the Earth, about 4,700 km from its center. We're still leaving out the Earth's spin (section 4), so the Earth does not turn about that point:
+  its center goes around a circle of radius 4,700 km once a month, and every other part of the Earth goes around a circle of the
+  same size, just shifted (the animation on the left of <a class="figref" href="#fig-orbit"></a>). So every point fixed on the Earth has the same acceleration as the center,
+  \(A = G M_\text{m}/d_\text{o}^2\) toward the Moon, the same as in the straight fall. The tidal force (section 2) has
+  the same two-bulge pattern.</p>
+<p>What changes: the Earth and Moon never get closer, and the pattern turns with the Moon, once every 27.3 days.</p>
+<p>One important note: this is sometimes explained with a figure that shows the Earth swinging about the center of mass like a ball on a string, so that the far side, on a bigger circle, gets flung outward. That isn't how the Earth moves: every point goes around a circle of the same size (the left side of <a class="figref" href="#fig-orbit"></a>). And the bigger circle can't be the reason for the far bulge anyway: in <a class="figref" href="#fig-fall"></a> nothing circles anything, and both bulges are still there.<sup><a href="#fn5" id="fr5">5</a></sup></p>
+
+<h3 style="margin-top:18px">Letting the ocean settle</h3>
+<p>Now we put the ocean back (the animation on the right of <a class="figref" href="#fig-orbit"></a>). We start with the ocean at the same depth all the way around, and then we let the
+  Earth and Moon start orbiting. The ocean settles into two bulges, one toward the Moon and one away from it,
+  and the bulges follow the Moon around once every 27.3 days.</p>
+<p>In the right-hand animation, the arrows are drawn at P, R, Q and S: the point facing the Moon, the point facing away, and the two in between. Blue is
+  the Moon's pull there, as in <a class="figref" href="#fig-fall"></a>. Dashed black is \(\overrightharpoon{\mathbf{A}}\), the acceleration of the Earth's center, for
+  comparison. Green is the difference between them, drawn x 3. That difference is what pushes the water into the
+  two bulges.</p>
+<p>The Earth itself still does not turn (the painted line stays vertical), so here the bulges slide around
+  the Earth. We add the Earth's spin in section 4.</p>
+
+<div class="figcap"><span class="fignum" id="fig-orbit"></span></div>
+<div class="pair">
+  <div class="pane">
+    <canvas id="cv3" role="img" width="600" height="520" aria-label="Animation: the Earth's center circling the center of mass once a month, with marks on the Earth that never turn"></canvas>
+  </div>
+  <div class="pane">
+    <canvas id="cv4" role="img" width="600" height="520" aria-label="Animation: the Earth with an ocean circling the center of mass once a month. The ocean starts at the same depth all the way around and settles into two bulges, one toward the Moon and one away from it, that follow the Moon."></canvas>
+  </div>
+</div>
+<div class="controls" style="justify-content:center">
+  <button id="play3" class="primary">Play</button>
+  <button id="reset4">Reset</button>
+  <label><input type="checkbox" id="arrows4" checked> arrows (right-hand animation)</label>
+</div>
+<div class="pair">
+  <div class="pane">
+    <p id="cap3" class="readout"></p>
+    <div class="box">The Earth, its circle of radius 4,700 km and the center of mass are to scale; the Moon's distance is not (true distance 60 <i>R</i><sub>e</sub>). One orbit takes 27.3 days; here, 8 s. The Earth's spin about its own axis is not shown. Dashed black arrows: the acceleration of the Earth's center O and of four marks on the Earth (the grey dots), all drawn on one scale. They are all the same.</div>
+  </div>
+  <div class="pane">
+    <p id="cap4" class="readout"></p>
+    <div class="box">The Earth and its distance from the center of mass are to scale; the Moon's distance and
+      the ocean's depth and bulges are not. The settling is drawn by hand: the ocean eases smoothly into the
+      equilibrium shape for wherever the Moon is, about two thirds of the way in the first week and nearly all the way after three. One orbit takes
+      27.3 days; here, 8 s. The Earth's spin about its own axis is not shown. Arrows are computed for a Moon 10 <i>R</i><sub>e</sub> away (true distance 60 <i>R</i><sub>e</sub>), as in <a class="figref" href="#fig-fall"></a>.</div>
+  </div>
+</div>
+
+<!-- ======================================================== 4 -->
+<h2>4. Adding the Earth's spin (rotation about its axis)</h2>
+<p>So far, we have not allowed the Earth to rotate about its own axis. That daily spin does not change the tidal force or the two bulges:
+  rather, it carries you <i>through</i> them. The Earth turns once relative to the Moon every 24 h 50 min (our 24 h day is one turn relative to the Sun, and in that time the Moon moves about 12 degrees farther around its orbit, so the Earth needs an extra 50 min to catch up), so you pass under a bulge
+  every 12 h 25 min: two high tides a day.</p>
+
+
+<!-- ======================================================== 5 -->
+<h2>5. Some fun notes for membrane biophysicists</h2>
+<p>In <a class="figref" href="#fig-wrong"></a>, we described the sea surface by its height \(h\) above a reference
+  surface, and the slope of that surface is tiny (about \(A/g \approx 3.4\times10^{-6}\)). That is the idea of the Monge
+  gauge (describing a surface by its height \(h(x, y)\) above a flat reference plane, good when the slope is small).
+  Here the reference is a sphere, not a plane, so this is the version used for nearly spherical vesicles (closed bubbles of lipid membrane):</p>
+<div class="formula">\[ r(\theta, \phi) = R_\text{e} + h(\theta, \phi) \]</div>
+<div class="figcap"><span class="fignum" id="fig-monge"></span></div>
+<div style="overflow-x:auto"><svg class="diagram" viewBox="0 0 1040 322" style="min-width:700px" role="img" aria-label="Four panels. One: the Monge gauge, a surface drawn as a height h above a flat reference plane. Two: the same idea on a sphere, a surface drawn as a height h above a reference sphere. Three: the l = 1 mode, a sphere shifted rigidly toward the Moon, the wrong way. Four: the l = 2 mode, two bulges, the right way. P, Q, R and S are marked in panels three and four.">
+  <line x1="260" y1="12" x2="260" y2="298" stroke="#e5e7eb" stroke-width="1.5"/><line x1="520" y1="12" x2="520" y2="298" stroke="#e5e7eb" stroke-width="1.5"/><line x1="780" y1="12" x2="780" y2="298" stroke="#e5e7eb" stroke-width="1.5"/>
+  <text x="130" y="28" text-anchor="middle" font-size="15" font-weight="bold">Monge gauge</text>
+  <polygon points="38.0,232.0 188.0,232.0 250.0,174.0 100.0,174.0" fill="#f3f4f6" stroke="#1f2937" stroke-width="1.2" stroke-dasharray="4 4"/>
+  <text x="113" y="249" text-anchor="middle" font-size="14" font-style="italic" fill="#6b7280">x</text>
+  <text x="229" y="209" text-anchor="middle" font-size="14" font-style="italic" fill="#6b7280">y</text>
+    <polyline points="38.0,161.2 43.0,157.6 48.0,154.5 53.0,152.2 58.0,150.6 63.0,149.8 68.0,149.9 73.0,150.8 78.0,152.4 83.0,154.6 88.0,157.4 93.0,160.6 98.0,164.0 103.0,167.5 108.0,170.9 113.0,174.1 118.0,176.9 123.0,179.3 128.0,181.0 133.0,182.1 138.0,182.6 143.0,182.4 148.0,181.6 153.0,180.3 158.0,178.5 163.0,176.3 168.0,174.0 173.0,171.6 178.0,169.3 183.0,167.2 188.0,165.5" fill="none" stroke="#56B4E9" stroke-width="2.2"/>
+  <polyline points="38.0,161.2 40.1,158.4 42.1,155.8 44.2,153.5 46.3,151.5 48.3,149.7 50.4,148.2 52.5,146.9 54.5,145.8 56.6,144.8 58.7,144.0 60.7,143.2 62.8,142.6 64.9,141.9 66.9,141.2 69.0,140.5 71.1,139.7 73.1,138.8 75.2,137.8 77.3,136.6 79.3,135.3 81.4,133.7 83.5,132.1 85.5,130.2 87.6,128.2 89.7,126.1 91.7,123.8 93.8,121.4 95.9,119.0 97.9,116.5 100.0,114.0" fill="none" stroke="#56B4E9" stroke-width="2.2"/>
+  <polyline points="45.8,152.0 50.8,149.0 55.8,146.6 60.8,144.8 65.8,143.7 70.8,143.3 75.8,143.7 80.8,144.7 85.8,146.5 90.8,148.8 95.8,151.5 100.8,154.6 105.8,157.9 110.8,161.3 115.8,164.6 120.8,167.7 125.8,170.4 130.8,172.8 135.8,174.5 140.8,175.8 145.8,176.4 150.8,176.4 155.8,175.8 160.8,174.7 165.8,173.2 170.8,171.4 175.8,169.3 180.8,167.0 185.8,164.8 190.8,162.7 195.8,160.8" fill="none" stroke="#56B4E9" stroke-width="1.1"/>
+  <polyline points="56.8,150.9 58.8,148.4 60.9,146.3 63.0,144.7 65.0,143.6 67.1,143.0 69.2,142.7 71.2,142.8 73.3,143.1 75.3,143.7 77.4,144.4 79.5,145.3 81.5,146.1 83.6,146.8 85.7,147.4 87.8,147.9 89.8,148.0 91.9,147.9 93.9,147.4 96.0,146.5 98.1,145.3 100.2,143.6 102.2,141.6 104.3,139.2 106.3,136.4 108.4,133.3 110.5,129.9 112.6,126.3 114.6,122.6 116.7,118.7 118.8,114.8" fill="none" stroke="#56B4E9" stroke-width="1.1"/>
+  <polyline points="53.5,146.3 58.5,144.9 63.5,143.9 68.5,143.2 73.5,142.9 78.5,143.0 83.5,143.4 88.5,144.3 93.5,145.5 98.5,147.0 103.5,148.7 108.5,150.6 113.5,152.7 118.5,154.8 123.5,156.8 128.5,158.8 133.5,160.6 138.5,162.2 143.5,163.5 148.5,164.5 153.5,165.3 158.5,165.7 163.5,165.7 168.5,165.5 173.5,165.0 178.5,164.2 183.5,163.2 188.5,162.1 193.5,160.8 198.5,159.5 203.5,158.2" fill="none" stroke="#56B4E9" stroke-width="1.1"/>
+  <polyline points="75.5,151.5 77.6,149.3 79.6,147.6 81.7,146.2 83.8,145.3 85.8,144.8 87.9,144.6 90.0,144.7 92.0,145.0 94.1,145.6 96.2,146.2 98.2,146.9 100.3,147.6 102.4,148.2 104.4,148.7 106.5,149.0 108.6,149.0 110.6,148.8 112.7,148.3 114.8,147.4 116.8,146.1 118.9,144.5 121.0,142.5 123.0,140.2 125.1,137.5 127.2,134.5 129.2,131.2 131.3,127.7 133.4,124.1 135.4,120.3 137.5,116.4" fill="none" stroke="#56B4E9" stroke-width="1.1"/>
+  <polyline points="61.2,143.1 66.2,143.7 71.2,144.4 76.2,145.0 81.2,145.6 86.2,146.1 91.2,146.6 96.2,146.9 101.2,147.2 106.2,147.4 111.2,147.6 116.2,147.8 121.2,147.9 126.2,148.1 131.2,148.3 136.2,148.6 141.2,149.0 146.2,149.4 151.2,150.0 156.2,150.6 161.2,151.3 166.2,152.1 171.2,152.8 176.2,153.6 181.2,154.4 186.2,155.0 191.2,155.5 196.2,155.9 201.2,156.0 206.2,155.9 211.2,155.6" fill="none" stroke="#56B4E9" stroke-width="1.1"/>
+  <polyline points="94.2,161.4 96.3,159.7 98.4,158.0 100.5,156.5 102.5,155.1 104.6,153.9 106.7,152.7 108.7,151.6 110.8,150.7 112.8,149.7 114.9,148.9 117.0,148.0 119.0,147.2 121.1,146.3 123.2,145.5 125.2,144.5 127.3,143.6 129.4,142.5 131.4,141.4 133.5,140.1 135.6,138.7 137.7,137.2 139.7,135.6 141.8,133.9 143.8,132.0 145.9,129.9 148.0,127.8 150.1,125.5 152.1,123.1 154.2,120.5 156.2,117.9" fill="none" stroke="#56B4E9" stroke-width="1.1"/>
+  <polyline points="69.0,140.5 74.0,142.9 79.0,145.1 84.0,146.8 89.0,148.1 94.0,149.0 99.0,149.3 104.0,149.2 109.0,148.6 114.0,147.7 119.0,146.4 124.0,144.9 129.0,143.3 134.0,141.7 139.0,140.2 144.0,138.9 149.0,137.8 154.0,137.1 159.0,136.8 164.0,136.9 169.0,137.4 174.0,138.3 179.0,139.5 184.0,141.0 189.0,142.7 194.0,144.5 199.0,146.2 204.0,147.8 209.0,149.2 214.0,150.2 219.0,150.8" fill="none" stroke="#56B4E9" stroke-width="1.1"/>
+  <polyline points="113.0,174.1 115.1,172.7 117.1,171.1 119.2,169.2 121.3,167.2 123.3,165.0 125.4,162.6 127.5,160.1 129.5,157.5 131.6,154.8 133.7,152.0 135.7,149.3 137.8,146.6 139.9,143.9 141.9,141.3 144.0,138.9 146.1,136.6 148.1,134.4 150.2,132.4 152.3,130.6 154.3,129.0 156.4,127.5 158.5,126.1 160.5,124.9 162.6,123.8 164.7,122.8 166.7,121.9 168.8,120.9 170.9,119.9 172.9,118.9 175.0,117.7" fill="none" stroke="#56B4E9" stroke-width="1.1"/>
+  <polyline points="76.8,136.9 81.8,140.2 86.8,143.1 91.8,145.4 96.8,147.1 101.8,148.1 106.8,148.4 111.8,148.1 116.8,147.0 121.8,145.5 126.8,143.4 131.8,141.1 136.8,138.5 141.8,135.9 146.8,133.3 151.8,131.0 156.8,129.1 161.8,127.6 166.8,126.6 171.8,126.1 176.8,126.2 181.8,126.8 186.8,128.0 191.8,129.5 196.8,131.4 201.8,133.5 206.8,135.6 211.8,137.7 216.8,139.6 221.8,141.1 226.8,142.3" fill="none" stroke="#56B4E9" stroke-width="1.1"/>
+  <polyline points="131.8,181.9 133.8,180.7 135.9,179.2 137.9,177.2 140.0,174.9 142.1,172.2 144.2,169.3 146.2,166.0 148.3,162.6 150.3,158.9 152.4,155.2 154.5,151.4 156.6,147.6 158.6,143.9 160.7,140.3 162.8,136.8 164.8,133.6 166.9,130.7 168.9,128.0 171.0,125.6 173.1,123.5 175.2,121.7 177.2,120.2 179.3,119.0 181.3,118.0 183.4,117.2 185.5,116.6 187.6,116.1 189.6,115.7 191.7,115.2 193.8,114.8" fill="none" stroke="#56B4E9" stroke-width="1.1"/>
+  <polyline points="84.5,131.2 89.5,134.3 94.5,137.0 99.5,139.2 104.5,140.8 109.5,141.7 114.5,142.1 119.5,141.8 124.5,140.9 129.5,139.4 134.5,137.6 139.5,135.3 144.5,132.9 149.5,130.4 154.5,127.9 159.5,125.5 164.5,123.4 169.5,121.7 174.5,120.3 179.5,119.4 184.5,119.0 189.5,119.0 194.5,119.5 199.5,120.3 204.5,121.5 209.5,122.9 214.5,124.5 219.5,126.0 224.5,127.5 229.5,128.8 234.5,129.8" fill="none" stroke="#56B4E9" stroke-width="1.1"/>
+  <polyline points="150.5,181.0 152.6,179.9 154.6,178.5 156.7,176.8 158.8,174.8 160.8,172.5 162.9,169.9 165.0,167.1 167.0,164.1 169.1,160.9 171.2,157.5 173.2,154.1 175.3,150.6 177.4,147.1 179.4,143.6 181.5,140.2 183.6,137.0 185.6,133.8 187.7,130.8 189.8,128.0 191.8,125.4 193.9,123.1 196.0,120.9 198.0,118.9 200.1,117.1 202.2,115.5 204.2,114.1 206.3,112.8 208.4,111.6 210.4,110.5 212.5,109.4" fill="none" stroke="#56B4E9" stroke-width="1.1"/>
+  <polyline points="92.2,123.2 97.2,125.1 102.2,126.8 107.2,128.2 112.2,129.3 117.2,130.0 122.2,130.4 127.2,130.5 132.2,130.2 137.2,129.6 142.2,128.7 147.2,127.5 152.2,126.2 157.2,124.7 162.2,123.2 167.2,121.6 172.2,120.1 177.2,118.7 182.2,117.4 187.2,116.2 192.2,115.3 197.2,114.5 202.2,114.0 207.2,113.6 212.2,113.5 217.2,113.5 222.2,113.7 227.2,113.9 232.2,114.3 237.2,114.7 242.2,115.1" fill="none" stroke="#56B4E9" stroke-width="1.1"/>
+  <polyline points="169.2,173.4 171.3,172.2 173.4,171.0 175.4,169.7 177.5,168.4 179.6,166.9 181.7,165.4 183.7,163.8 185.8,162.1 187.8,160.2 189.9,158.2 192.0,156.2 194.1,153.9 196.1,151.6 198.2,149.2 200.2,146.6 202.3,143.9 204.4,141.2 206.4,138.3 208.5,135.4 210.6,132.4 212.7,129.4 214.7,126.4 216.8,123.3 218.8,120.3 220.9,117.4 223.0,114.4 225.1,111.6 227.1,108.8 229.2,106.2 231.2,103.7" fill="none" stroke="#56B4E9" stroke-width="1.1"/>
+  <polyline points="100.0,114.0 105.0,114.1 110.0,114.3 115.0,114.6 120.0,114.9 125.0,115.2 130.0,115.7 135.0,116.1 140.0,116.6 145.0,117.1 150.0,117.5 155.0,117.8 160.0,118.1 165.0,118.1 170.0,118.0 175.0,117.7 180.0,117.2 185.0,116.5 190.0,115.6 195.0,114.5 200.0,113.2 205.0,111.7 210.0,110.2 215.0,108.5 220.0,107.0 225.0,105.4 230.0,104.0 235.0,102.8 240.0,101.8 245.0,101.0 250.0,100.6" fill="none" stroke="#56B4E9" stroke-width="2.2"/>
+  <polyline points="188.0,165.5 190.1,164.0 192.1,162.7 194.2,161.6 196.3,160.6 198.3,159.8 200.4,159.1 202.5,158.5 204.5,157.9 206.6,157.3 208.7,156.6 210.7,155.9 212.8,154.9 214.9,153.8 216.9,152.4 219.0,150.8 221.1,148.9 223.1,146.8 225.2,144.3 227.3,141.5 229.3,138.5 231.4,135.2 233.5,131.7 235.5,128.0 237.6,124.1 239.7,120.1 241.7,116.1 243.8,112.1 245.9,108.1 247.9,104.3 250.0,100.6" fill="none" stroke="#56B4E9" stroke-width="2.2"/>
+  <line x1="166.0" y1="217.5" x2="166.0" y2="165.6" stroke="#1f2937" stroke-width="3"/>
+  <circle cx="166.0" cy="217.5" r="3" fill="#1f2937"/><circle cx="166.0" cy="165.6" r="3" fill="#1f2937"/>
+  <text x="174.0" y="196.6" font-size="15" font-style="italic" fill="#1f2937" stroke="#fff" stroke-width="4" paint-order="stroke">h(x, y)</text>
+  <text x="130" y="292" text-anchor="middle" font-size="13">a membrane: height above a flat plane</text>
+  <text x="390" y="28" text-anchor="middle" font-size="15" font-weight="bold">The same idea on a sphere</text>
+  <circle cx="390" cy="165" r="62" fill="none" stroke="#1f2937" stroke-width="1.2" stroke-dasharray="4 4"/>
+  <polygon points="465.0,165.0 464.2,161.1 463.0,157.3 461.4,153.7 459.5,150.2 457.2,147.0 454.8,144.0 452.1,141.2 449.3,138.6 446.4,136.3 443.4,134.1 440.5,132.2 437.6,130.4 434.7,128.8 431.9,127.2 429.2,125.8 426.6,124.3 424.1,122.9 421.7,121.4 419.3,119.9 416.9,118.4 414.6,116.8 412.2,115.2 409.8,113.5 407.3,111.9 404.7,110.2 402.0,108.6 399.2,107.1 396.2,105.7 393.2,104.5 390.0,103.4 386.7,102.6 383.4,102.1 380.0,101.9 376.6,101.9 373.2,102.3 369.9,103.0 366.6,104.1 363.5,105.4 360.5,107.1 357.7,109.0 355.1,111.2 352.6,113.6 350.4,116.1 348.4,118.8 346.6,121.6 345.0,124.5 343.6,127.4 342.3,130.4 341.1,133.3 340.1,136.2 339.1,139.0 338.1,141.9 337.1,144.7 336.2,147.5 335.2,150.3 334.1,153.1 333.1,156.0 332.0,158.9 331.0,161.9 329.9,165.0 328.9,168.2 327.9,171.5 327.1,175.0 326.4,178.5 326.0,182.2 325.7,185.9 325.7,189.7 326.1,193.5 326.7,197.2 327.8,200.9 329.1,204.5 330.9,207.9 333.0,211.2 335.5,214.1 338.3,216.7 341.3,219.1 344.6,221.0 348.2,222.6 351.9,223.7 355.7,224.5 359.5,224.9 363.3,224.9 367.1,224.5 370.9,223.9 374.5,223.0 377.9,221.9 381.2,220.6 384.3,219.2 387.2,217.8 390.0,216.4 392.6,215.0 395.1,213.7 397.5,212.5 399.9,211.5 402.2,210.6 404.6,209.9 407.0,209.3 409.5,208.8 412.1,208.4 414.9,208.1 417.8,207.8 420.9,207.5 424.1,207.2 427.5,206.7 431.0,206.0 434.6,205.1 438.2,204.0 441.8,202.6 445.3,200.9 448.7,198.9 452.0,196.6 454.9,193.9 457.6,191.0 460.0,187.7 461.9,184.3 463.5,180.6 464.5,176.8 465.1,172.9 465.3,168.9" fill="none" stroke="#56B4E9" stroke-width="2.5"/>
+  <line x1="390" y1="165" x2="451.6" y2="172.0" stroke="#6b7280" stroke-width="1.2"/>
+  <text x="421.8" y="164.6" text-anchor="middle" font-size="15" font-style="italic" fill="#6b7280">R<tspan font-size="10" font-style="normal" dy="4">e</tspan></text>
+  <line x1="451.6" y1="172.0" x2="465.1" y2="173.6" stroke="#1f2937" stroke-width="3"/>
+  <circle cx="451.6" cy="172.0" r="3" fill="#1f2937"/><circle cx="465.1" cy="173.6" r="3" fill="#1f2937"/>
+  <text x="478.0" y="180.0" text-anchor="middle" font-size="15" font-style="italic" fill="#1f2937">h</text>
+  <circle cx="390" cy="165" r="3" fill="#1f2937"/>
+  <text x="390" y="292" text-anchor="middle" font-size="13">height above a reference sphere</text>
+  <text x="650" y="28" text-anchor="middle" font-size="15" font-weight="bold"><tspan font-family="KaTeX_Math, 'Times New Roman', serif" font-style="italic" font-weight="normal">l</tspan> = 1: the wrong way</text>
+  <circle cx="650" cy="165" r="62" fill="none" stroke="#1f2937" stroke-width="1.2" stroke-dasharray="4 4"/><line x1="650" y1="165" x2="750" y2="165" stroke="#6b7280" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#hg)"/><text x="756" y="170" font-size="14" font-style="italic" fill="#6b7280">x</text><circle cx="650" cy="165" r="3" fill="#1f2937"/><text x="532" y="62" font-size="12" fill="#6b7280">to the Moon</text><line x1="598" y1="72" x2="538" y2="72" stroke="#6b7280" stroke-width="1.2" marker-end="url(#hg)"/>
+  <circle cx="638" cy="165" r="62" fill="none" stroke="#56B4E9" stroke-width="2.5"/>
+  <text x="650" y="292" text-anchor="middle" font-size="13">a rigid shift, 22 m toward the Moon</text>
+  <circle cx="588" cy="165" r="3" fill="#1f2937"/><text x="601" y="170" text-anchor="middle" font-size="13" font-weight="bold" stroke="#fff" stroke-width="3" paint-order="stroke">P</text><circle cx="712" cy="165" r="3" fill="#1f2937"/><text x="725" y="157" text-anchor="middle" font-size="13" font-weight="bold" stroke="#fff" stroke-width="3" paint-order="stroke">R</text><circle cx="650" cy="103" r="3" fill="#1f2937"/><text x="650" y="96" text-anchor="middle" font-size="13" font-weight="bold" stroke="#fff" stroke-width="3" paint-order="stroke">Q</text><circle cx="650" cy="227" r="3" fill="#1f2937"/><text x="650" y="243" text-anchor="middle" font-size="13" font-weight="bold" stroke="#fff" stroke-width="3" paint-order="stroke">S</text>
+  <text x="910" y="28" text-anchor="middle" font-size="15" font-weight="bold"><tspan font-family="KaTeX_Math, 'Times New Roman', serif" font-style="italic" font-weight="normal">l</tspan> = 2: the right way</text>
+  <circle cx="910" cy="165" r="62" fill="none" stroke="#1f2937" stroke-width="1.2" stroke-dasharray="4 4"/><line x1="910" y1="165" x2="1010" y2="165" stroke="#6b7280" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#hg)"/><text x="1016" y="170" font-size="14" font-style="italic" fill="#6b7280">x</text><circle cx="910" cy="165" r="3" fill="#1f2937"/><text x="792" y="62" font-size="12" fill="#6b7280">to the Moon</text><line x1="858" y1="72" x2="798" y2="72" stroke="#6b7280" stroke-width="1.2" marker-end="url(#hg)"/>
+  <ellipse cx="910" cy="165" rx="78" ry="54" fill="none" stroke="#56B4E9" stroke-width="2.5"/>
+  <text x="910" y="292" text-anchor="middle" font-size="13">+36 cm at P and R, -18 cm at Q and S</text>
+  <circle cx="848" cy="165" r="3" fill="#1f2937"/><text x="861" y="170" text-anchor="middle" font-size="13" font-weight="bold" stroke="#fff" stroke-width="3" paint-order="stroke">P</text><circle cx="972" cy="165" r="3" fill="#1f2937"/><text x="960" y="158" text-anchor="middle" font-size="13" font-weight="bold" stroke="#fff" stroke-width="3" paint-order="stroke">R</text><circle cx="910" cy="103" r="3" fill="#1f2937"/><text x="910" y="96" text-anchor="middle" font-size="13" font-weight="bold" stroke="#fff" stroke-width="3" paint-order="stroke">Q</text><circle cx="910" cy="227" r="3" fill="#1f2937"/><text x="910" y="243" text-anchor="middle" font-size="13" font-weight="bold" stroke="#fff" stroke-width="3" paint-order="stroke">S</text>
+  <text x="1032" y="314" text-anchor="end" font-size="11" fill="#6b7280">dashed: the reference surface; dark bar: the height h; heights hugely exaggerated</text>
+</svg></div>
+<p>Measure \(\theta\) from the \(x\) axis, which points away from the Moon (\(\phi\) is the angle around that axis; nothing here depends on it), and sort \(h\) into spherical harmonics
+  (the modes of a function on a sphere, labeled by \(l = 0, 1, 2, \ldots\)). The two pictures of the tide are two
+  different modes.</p>
+<ul class="steps">
+  <li><b>The wrong way is pure \(l = 1\).</b> Section 1's \(h = -(A/g)\,x\) is
+    \[ h = -\frac{A}{g}\,R_\text{e}\cos\theta \qquad \left(\frac{A}{g}R_\text{e} \approx 22\ \text{m}\right) \]
+    Just as for a vesicle, an \(l = 1\) mode does not change the shape (to first order in \(h/R_\text{e}\)). It moves the whole surface rigidly, here 22 m
+    toward the Moon, and it costs no bending energy (the energy it takes to curve a membrane).</li>
+  <li><b>The right way is \(l = 2\).</b> The tide we found in section 2 is
+    \[ h = \frac{M_\text{m} R_\text{e}^4}{M_\text{e}\, d_\text{o}^3}\;\frac{3\cos^2\theta - 1}{2} \qquad \left(\frac{M_\text{m} R_\text{e}^4}{M_\text{e}\, d_\text{o}^3} \approx 36\ \text{cm}\right) \]
+    (This is section 2's \(h\) with \(x = R_\text{e}\cos\theta\), \(y = R_\text{e}\sin\theta\), \(A = G M_\text{m}/d_\text{o}^2\) and \(g = G M_\text{e}/R_\text{e}^2\), where \(M_\text{e}\) is the Earth's mass.) That is +36 cm at P and R and -18 cm at Q and S: Taylor's 54 cm from low tide to high tide (his 9.18 is that difference). \(l = 2\) is the first
+    mode that changes the shape.</li>
+  <li><b>The falling Earth turns one into the other.</b> Near the Earth, the Moon's potential energy per kilogram has a
+    multipole expansion (a series in powers of \(r/d_\text{o}\), one term for each \(l\)):
+    \[ -\frac{G M_\text{m}}{d_\text{o}}\left[\,1 \;-\; \frac{r}{d_\text{o}}\cos\theta \;+\; \frac{r^2}{d_\text{o}^2}\,\frac{3\cos^2\theta - 1}{2} \;-\; \cdots\right] \]
+    The \(l = 1\) term is section 1's \(+Ax\). Letting the Earth fall adds the inertial force
+    \({\color{#D55E00}-m\overrightharpoon{\mathbf{A}}}\), whose potential energy per kilogram is \(-Ax\), and that cancels the \(l = 1\) term exactly.
+    Apart from the constant \(l = 0\) term, what is left starts at \(l = 2\), smaller by a factor of \(R_\text{e}/d_\text{o} \approx 1/60\): 22 m becomes 36 cm.</li>
+</ul>
+
+<h2>Notes</h2>
+<ol class="foot">
+  <li id="fn1">John R. Taylor, <i>Classical Mechanics</i> (University Science Books, 2005). <a href="#fr1">back</a></li>
+  <li id="fn2">For students: I got this wrong in class and said 200 m. Oops! Still pretty huge, but not THAT huge. <a href="#fr2">back</a></li>
+  <li id="fn3">\({\color{#D55E00}-m\overrightharpoon{\mathbf{A}}}\) is the extra force-like term we add. It's typically called the "inertial force" ... the "inertial" there doesn't mean "inertial frame"; it's more like "the term that inertia produces when you insist on using a non-inertial frame." <a href="#fr3">back</a></li>
+  <li id="fn4">Don't worry, we talk a bit more about the fact that "the Earth falling toward the Moon" is really just another set of words for "the Earth and Moon are orbiting a common center of mass" in section 3. <a href="#fr4">back</a></li>
+  <li id="fn5">If the Earth did swing rigidly about the center of mass, the ocean would still have the same two bulges. All of the water would be flung outward, away from the center of mass. The part of that fling that is the same everywhere exactly cancels the Moon's pull at the Earth's center, just as \({\color{#D55E00}-m\overrightharpoon{\mathbf{A}}}\) does. What is left is the usual tidal force, plus a fling away from the Earth's own center, from turning once a month. That extra piece piles up an even band of water around the circle in our pictures (the sea about 15 m higher there than at the poles). It is the same at P, Q, R and S, and so makes no tide. So what would be different? The Earth would keep one face toward the Moon, so the two bulges would sit over the same two spots on the ground forever, and we'd have that extra 15 m band. The bulges themselves would be the same size. The ball-on-a-string picture gets the Earth's motion wrong, and it gives the wrong reason for the far bulge. <a href="#fr5">back</a></li>
+</ol>
+</main>
+
+<script>
+// ---------- figure numbers ----------
+// Figures are numbered in page order, so moving one renumbers everything. A figure is any element with
+// class "fignum" and an id. <a class="figref" href="#that-id"></a> becomes "Figure N", and
+// <span class="figsame" data-fig="that-id"></span> becomes "Figure N, again" (a repeat of an earlier figure).
+(function () {
+  const num = {};
+  document.querySelectorAll('.fignum').forEach((el, k) => { num[el.id] = k + 1; el.textContent = 'Figure ' + (k + 1); });
+  for (const a of document.querySelectorAll('a.figref')) a.textContent = 'Figure ' + (num[a.getAttribute('href').slice(1)] || '??');
+  for (const el of document.querySelectorAll('.figsame')) el.textContent = 'Figure ' + (num[el.dataset.fig] || '??') + ', again';
+})();
+
+// ---------- physics (units: lengths in Earth radii R_e, time in s) ----------
+const GM_M = 6.674e-11 * 7.35e22;           // m^3/s^2
+const R_E = 6.37e6;                          // m
+const K = GM_M / (R_E * R_E * R_E);          // s^-2: accel in R_e/s^2 = -K * d / |d|^3
+const MOON_X = -10;                          // animation: Moon at (-10, 0) R_e, held in place
+const N_RING = 32;                           // ring droplets, every 11.25 deg from +x
+const DT = 30;                               // s, integration step
+const STORE = 20;                            // store every 20 steps (600 s)
+const FALL_STOP = 1.6;                       // stop when Earth's center has fallen 1.6 R_e
+
+function accelFrom(moonX, x, y) {
+  const dx = x - moonX, dy = y;
+  const r = Math.hypot(dx, dy);
+  const f = -K / (r * r * r);
+  return [f * dx, f * dy];
+}
+function accel(x, y) { return accelFrom(MOON_X, x, y); }
+
+// body 0 = Earth's center O; bodies 1..N_RING = ring droplets at phi = (i-1) * 11.25 deg
+function simulate() {
+  const n = N_RING + 1;
+  const x = new Float64Array(n), y = new Float64Array(n), vx = new Float64Array(n), vy = new Float64Array(n);
+  for (let i = 1; i < n; i++) {
+    const phi = (i - 1) * 2 * Math.PI / N_RING;
+    x[i] = Math.cos(phi); y[i] = Math.sin(phi);
+  }
+  const frames = [];
+  let t = 0, step = 0;
+  let a = Array.from({length: n}, (_, i) => accel(x[i], y[i]));
+  frames.push({t, x: Array.from(x), y: Array.from(y)});
+  while (-x[0] < FALL_STOP) {               // velocity Verlet
+    for (let i = 0; i < n; i++) {
+      x[i] += vx[i] * DT + 0.5 * a[i][0] * DT * DT;
+      y[i] += vy[i] * DT + 0.5 * a[i][1] * DT * DT;
+    }
+    const a2 = Array.from({length: n}, (_, i) => accel(x[i], y[i]));
+    for (let i = 0; i < n; i++) {
+      vx[i] += 0.5 * (a[i][0] + a2[i][0]) * DT;
+      vy[i] += 0.5 * (a[i][1] + a2[i][1]) * DT;
+    }
+    a = a2; t += DT; step++;
+    if (step % STORE === 0) frames.push({t, x: Array.from(x), y: Array.from(y)});
+  }
+  frames.push({t, x: Array.from(x), y: Array.from(y)});
+  return frames;
+}
+const FRAMES = simulate();
+const IDX = {P: 1 + 16, R: 1, Q: 1 + 8, S: 1 + 24};   // phi = 180, 0, 90, 270 deg
+
+// ---------- drawing helpers (each canvas has its own view) ----------
+const C = {moon: '#0072B2', inert: '#D55E00', tid: '#009E73', A: '#000000', earth: '#E8EEF4',
+           edge: '#4A5568', sea: '#56B4E9', moonFill: '#BDBDBD', text: '#1F2937', mute: '#6b7280', cm: '#8e44ad'};
+const FONT = '-apple-system, "Helvetica Neue", Arial, sans-serif';
+
+function makeView(canvas, W, H, X0, Y0, PPU) {
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return {ctx, W, H, X0, Y0, PPU,
+          sx: x => X0 + PPU * x, sy: y => Y0 - PPU * y};
+}
+
+function arrow(v, x, y, vx, vy, color, lw, dashed) {
+  // tail at world (x, y), vector (vx, vy) in R_e
+  const ctx = v.ctx;
+  const x1 = v.sx(x), y1 = v.sy(y), x2 = v.sx(x + vx), y2 = v.sy(y + vy);
+  const L = Math.hypot(x2 - x1, y2 - y1);
+  if (L < 1) return;
+  const ux = (x2 - x1) / L, uy = (y2 - y1) / L;
+  let hl = 3.4 * lw + 5, hw = 2.4 * lw + 4;
+  if (hl > 0.55 * L) { hw *= 0.55 * L / hl; hl = 0.55 * L; }
+  const bx = x2 - hl * ux, by = y2 - hl * uy;
+  ctx.save();
+  ctx.strokeStyle = color; ctx.fillStyle = dashed ? '#fff' : color; ctx.lineWidth = lw;
+  if (dashed) ctx.setLineDash([5, 3]);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(bx, by); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(x2, y2);
+  ctx.lineTo(bx - hw / 2 * uy, by + hw / 2 * ux); ctx.lineTo(bx + hw / 2 * uy, by - hw / 2 * ux);
+  ctx.closePath(); ctx.fill(); ctx.lineWidth = 1.4; ctx.stroke();
+  ctx.restore();
+}
+
+function text(v, s, x, y, opts) {
+  const ctx = v.ctx;
+  ctx.save();
+  ctx.font = (opts && opts.font) || 'bold 15px ' + FONT;
+  ctx.fillStyle = (opts && opts.color) || C.text;
+  ctx.textAlign = (opts && opts.align) || 'center';
+  ctx.textBaseline = (opts && opts.base) || 'middle';
+  ctx.fillText(s, x, y);
+  ctx.restore();
+}
+
+// a bold upright serif letter with a harpoon over it, and an optional roman subscript (matches the KaTeX in the prose)
+function vecLabel(v, letter, sub, x, y, color, size) {
+  const ctx = v.ctx, fs = size || 18;
+  ctx.save();
+  ctx.font = 'bold ' + fs + 'px KaTeX_Main, "Times New Roman", serif';   // as \mathbf in the prose
+  const w = ctx.measureText(letter).width;
+  ctx.fillStyle = color; ctx.strokeStyle = color; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(letter, x, y);
+  const ay = y - 0.62 * fs, x1 = x - 0.45 * w, x2 = x + 0.55 * w;
+  ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(x1, ay); ctx.lineTo(x2, ay); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x2, ay); ctx.lineTo(x2 - 5, ay - 4); ctx.stroke();      // top half of the head (harpoon)
+  if (sub) {
+    ctx.font = Math.round(0.7 * fs) + 'px KaTeX_Main, "Times New Roman", serif'; ctx.textAlign = 'left';
+    ctx.fillText(sub, x + 0.5 * w + 1, y + 0.3 * fs);
+  }
+  ctx.restore();
+}
+
+const TRAIL = '#334155';                     // trails: dark slate, not a force color
+function trailMark(v, shape, x, y, col) {    // an open mark on a trail
+  const ctx = v.ctx;
+  ctx.save(); ctx.fillStyle = '#fff'; ctx.strokeStyle = col; ctx.lineWidth = 1.6; ctx.beginPath();
+  if (shape === 'square') ctx.rect(x - 3, y - 3, 6, 6);
+  else if (shape === 'diamond') { ctx.moveTo(x, y - 4.4); ctx.lineTo(x + 4.4, y); ctx.lineTo(x, y + 4.4); ctx.lineTo(x - 4.4, y); ctx.closePath(); }
+  else if (shape === 'dot') { ctx.fillStyle = col; ctx.arc(x, y, 2.2, 0, 2 * Math.PI); }
+  else ctx.arc(x, y, 3.2, 0, 2 * Math.PI);
+  ctx.fill(); ctx.stroke(); ctx.restore();
+}
+
+function circle(v, x, y, r, fill, stroke, lw, dash) {
+  const ctx = v.ctx;
+  ctx.save();
+  ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1; if (dash) ctx.setLineDash(dash); ctx.stroke(); }
+  ctx.restore();
+}
+
+function km(re) { return (Math.round(re * R_E / 1000) + 0).toLocaleString('en-US'); }   // + 0 turns -0 into 0
+
+// ---------- section 3: the pull at points around the Earth ----------
+const v1 = makeView(document.getElementById('cv1'), 520, 440, 345, 235, 95);
+const distSlider = document.getElementById('dist');
+const D_TRUE = 3.84e8 / R_E;                 // 60.3 R_e
+const ARROW1 = 0.55;                         // |A| drawn as 0.55 R_e at every distance
+
+function draw1() {
+  const D = +distSlider.value;
+  const v = v1, ctx = v.ctx;
+  ctx.clearRect(0, 0, v.W, v.H);
+  text(v, 'inertial frame', 18, 26, {align: 'left', font: 'bold 16px ' + FONT});
+
+  // Moon: true position if it fits, otherwise at the left edge with a break mark
+  const moonR = 0.27 * v.PPU;
+  let mx = v.sx(-D);
+  const fits = mx - moonR >= 12;
+  if (!fits) mx = 12 + moonR;
+  circle(v, mx, v.Y0, moonR, C.moonFill, C.edge, 1.4);
+  if (!fits) text(v, '//', mx + moonR + 14, v.Y0, {font: 'bold 18px ' + FONT, color: C.edge});
+  text(v, 'Moon', mx, v.Y0 + moonR + 14, {font: '14px ' + FONT});
+  if (!fits) text(v, '(farther left)', mx + 8, v.Y0 + moonR + 30, {font: '12px ' + FONT, color: C.mute});
+
+  // Earth and the pulls at 8 points
+  circle(v, v.sx(0), v.sy(0), v.PPU, C.earth, C.edge, 1.5);
+  const aO = accelFrom(-D, 0, 0);
+  const s = ARROW1 / Math.hypot(aO[0], aO[1]);
+  for (let k = 0; k < 8; k++) {
+    const phi = k * Math.PI / 4, x = Math.cos(phi), y = Math.sin(phi);
+    const a = accelFrom(-D, x, y);
+    arrow(v, x, y, s * a[0], s * a[1], C.moon, 2.5, false);
+  }
+  // A at O, drawn just above O
+  arrow(v, 0, 0.3, s * aO[0], s * aO[1], C.A, 2.2, true);
+  ctx.save(); ctx.strokeStyle = C.text; ctx.lineWidth = 0.8; ctx.setLineDash([2, 2]);
+  ctx.beginPath(); ctx.moveTo(v.sx(0), v.sy(0.04)); ctx.lineTo(v.sx(0), v.sy(0.3)); ctx.stroke(); ctx.restore();
+  vecLabel(v, 'A', '', v.sx(-0.3), v.sy(0.5), C.A, 17);
+  for (let k = 0; k < 8; k++) {
+    const phi = k * Math.PI / 4;
+    circle(v, v.sx(Math.cos(phi)), v.sy(Math.sin(phi)), 4, C.sea, C.edge, 0.8);
+  }
+  circle(v, v.sx(0), v.sy(0), 3.5, C.text, null);
+  text(v, 'P', v.sx(-1) - 10, v.sy(0) + 18);
+  text(v, 'R', v.sx(1) + 12, v.sy(0) + 18);
+  text(v, 'Q', v.sx(0) + 14, v.sy(1) - 14);
+  text(v, 'S', v.sx(0) + 14, v.sy(-1) + 16);
+  text(v, 'O', v.sx(0) + 12, v.sy(0) + 14);
+  vecLabel(v, 'F', 'moon', v.sx(-0.62), v.sy(1.4), C.moon);
+
+  // readout
+  const A = GM_M / Math.pow((Math.abs(D - D_TRUE) < 0.06 ? D_TRUE : D) * R_E, 2);   // the slider steps by 0.1; at the true distance use the exact value
+  const pP = (Math.pow(D / (D - 1), 2) - 1) * 100;
+  const pR = (1 - Math.pow(D / (D + 1), 2)) * 100;
+  const tiltQ = Math.atan(1 / D) * 180 / Math.PI;
+  document.getElementById('readout1').innerHTML =
+    `<b><i>d</i><sub>o</sub> = ${D.toFixed(1)} <i>R</i><sub>e</sub></b> = ${(+(D * R_E / 1000).toPrecision(3)).toLocaleString('en-US')} km &nbsp; A = ${A.toExponential(2).replace(/e([+-])0*(\d+)/, (m, sg, d) => ' x 10<sup>' + (sg === '-' ? '-' : '') + d + '</sup>')} m/s<sup>2</sup>` +
+    `<br>pull at P is ${pP.toFixed(1)}% stronger than at O; at R ${pR.toFixed(1)}% weaker; at Q tilted ${tiltQ.toFixed(1)}&deg; from horizontal`;
+}
+distSlider.oninput = draw1;
+document.getElementById('truedist').onclick = () => { distSlider.value = D_TRUE.toFixed(1); draw1(); };
+
+// ---------- section 3: everything falls ----------
+const v2 = makeView(document.getElementById('cv'), 1040, 360, 880, 185, 78);
+const A0 = K / 100;                 // |A| at t = 0, R_e/s^2 (Moon at 10 R_e)
+const ARROW = 0.55 / A0;            // R_e of arrow per (R_e/s^2), as in the panels
+const TID_MAG = 3;
+
+let frameIdx = 0;
+function view() { return document.querySelector('input[name=view]:checked').value; }
+
+function draw() {
+  const v = v2, ctx = v.ctx, sx = v.sx, sy = v.sy, PPU = v.PPU;
+  const f = FRAMES[frameIdx];
+  const ride = view() === 'ride';
+  const ox = ride ? f.x[0] : 0, oy = ride ? f.y[0] : 0;     // subtract Earth's center in the Earth's frame
+  ctx.clearRect(0, 0, v.W, v.H);
+
+  text(v, ride ? "the Earth's frame" : 'inertial frame', 24, 26,
+       {align: 'left', font: 'bold 16px ' + FONT});
+
+  // Moon (held in place in the inertial frame)
+  const mx = MOON_X - ox, my = -oy;
+  circle(v, sx(mx), sy(my), 0.27 * PPU, C.moonFill, C.edge, 1.4);
+  text(v, 'Moon', sx(mx), sy(my) + 0.27 * PPU + 14, {font: '14px ' + FONT});
+  text(v, ride ? '(held in the inertial frame)' : '(held in place)', sx(mx), sy(my) + 0.27 * PPU + 31,
+       {font: '13px ' + FONT, color: C.mute});
+
+  // where the Earth started (inertial view only)
+  if (!ride && frameIdx > 0) {
+    circle(v, sx(0), sy(0), PPU, null, '#9ca3af', 1.2, [4, 4]);
+    text(v, 'start', sx(0), sy(-1) + 14, {font: '13px ' + FONT, color: C.mute});
+  }
+
+  // the solid Earth moves with its center
+  circle(v, sx(f.x[0] - ox), sy(f.y[0] - oy), PPU, C.earth, C.edge, 1.5);
+
+  // trails: the paths of P, O, R, Q, S so far, as a line with an open bead every 15 stored frames (9000 s)
+  if (document.getElementById('trails').checked) {
+    for (const [i, shape] of [[0, 'dot'], [IDX.P, 'square'], [IDX.R, 'diamond'], [IDX.Q, 'circle'], [IDX.S, 'circle']]) {
+      const col = TRAIL;
+      const P = [];
+      for (let k = 0; k <= frameIdx; k++) {
+        const g = FRAMES[k];
+        P.push([sx(g.x[i] - (ride ? g.x[0] : 0)), sy(g.y[i] - (ride ? g.y[0] : 0))]);
+      }
+      ctx.save();
+      ctx.strokeStyle = col; ctx.lineWidth = 1.6; ctx.lineCap = 'round'; ctx.setLineDash([]);
+      ctx.beginPath();
+      P.forEach((q, k) => k ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]));
+      ctx.stroke();
+      ctx.restore();
+      if (!ride) for (let k = 0; k <= frameIdx; k += 15) trailMark(v, shape, P[k][0], P[k][1], col);   // in the Earth's frame the marks would pile up
+    }
+  }
+
+
+  // the ring of free droplets, joined
+  ctx.save();
+  ctx.beginPath();
+  for (let i = 1; i <= N_RING; i++) {
+    const X = sx(f.x[i] - ox), Y = sy(f.y[i] - oy);
+    if (i === 1) ctx.moveTo(X, Y); else ctx.lineTo(X, Y);
+  }
+  ctx.closePath(); ctx.strokeStyle = C.sea; ctx.lineWidth = 3; ctx.stroke();
+  ctx.restore();
+
+  // arrows at P, Q, R, S
+  if (document.getElementById('arrows').checked) {
+    const aO = accel(f.x[0], f.y[0]);
+    for (const key of ['P', 'Q', 'R', 'S']) {
+      const i = IDX[key];
+      const a = accel(f.x[i], f.y[i]);
+      const px = f.x[i] - ox, py = f.y[i] - oy;
+      if (!ride) {
+        const off = key === 'S' ? -0.09 : 0.09;                                 // A on the outside at Q and at S
+        arrow(v, px, py + off, ARROW * aO[0], ARROW * aO[1], C.A, 2, true);     // Earth's center's A, for comparison
+        arrow(v, px, py - off, ARROW * a[0], ARROW * a[1], C.moon, 2.5, false);
+      } else {
+        arrow(v, px, py, TID_MAG * ARROW * (a[0] - aO[0]), TID_MAG * ARROW * (a[1] - aO[1]), C.tid, 3.5, false);
+      }
+    }
+  }
+
+  // droplets and labels
+  for (let i = 1; i <= N_RING; i += 2) circle(v, sx(f.x[i] - ox), sy(f.y[i] - oy), 4, C.sea, C.edge, 0.8);
+  circle(v, sx(f.x[0] - ox), sy(f.y[0] - oy), 3.5, C.text, null);
+  text(v, 'O', sx(f.x[0] - ox) + 12, sy(f.y[0] - oy) + 14);
+  const lab = {P: [-20, 18], R: [18, 18], Q: [14, -16], S: [14, 18]};
+  for (const key of ['P', 'Q', 'R', 'S']) {
+    const i = IDX[key];
+    // anchor the label at the droplet, or at the Earth's surface when the droplet has moved inside it
+    const dx = f.x[i] - f.x[0], dy = f.y[i] - f.y[0];
+    const k = Math.max(1, 1 / Math.hypot(dx, dy));
+    text(v, key, sx(f.x[0] + k * dx - ox) + lab[key][0], sy(f.y[0] + k * dy - oy) + lab[key][1]);
+  }
+
+  // legend (top right)
+  const lx = 640;
+  if (document.getElementById('arrows').checked) {
+    if (!ride) {
+      arrow(v, (lx - v.X0) / PPU, (v.Y0 - 22) / PPU, -0.35, 0, C.moon, 2.5, false);
+      text(v, "Moon's pull on the droplet", lx + 8, 22, {align: 'left', font: '14px ' + FONT});
+      arrow(v, (lx - v.X0) / PPU, (v.Y0 - 44) / PPU, -0.35, 0, C.A, 2, true);
+      vecLabel(v, 'A', '', lx + 14, 44, C.A, 15);
+      text(v, ": acceleration of the Earth's center", lx + 22, 44, {align: 'left', font: '14px ' + FONT});
+    } else {
+      arrow(v, (lx - v.X0) / PPU, (v.Y0 - 22) / PPU, -0.35, 0, C.tid, 3.5, false);
+      vecLabel(v, 'F', 'tid', lx + 14, 22, C.tid, 15);
+      text(v, ': tidal force (x 3)', lx + 38, 22, {align: 'left', font: '14px ' + FONT});
+    }
+  }
+  if (document.getElementById('trails').checked) {
+    const ly = !document.getElementById('arrows').checked ? 22 : (ride ? 44 : 66);
+    ctx.save(); ctx.strokeStyle = TRAIL; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(lx - 0.35 * PPU, ly); ctx.lineTo(lx, ly); ctx.stroke(); ctx.restore();
+    if (!ride) trailMark(v, 'circle', lx - 0.175 * PPU, ly, TRAIL);
+    text(v, ride ? 'trail' : 'trail, with a mark every 2.5 h (squares: P, diamonds: R)', lx + 8, ly, {align: 'left', font: '14px ' + FONT});
+  }
+  readout(f);
+}
+
+function readout(f) {
+  const hours = f.t / 3600;
+  const fallO = -f.x[0], fallP = -(f.x[IDX.P] + 1), fallR = -(f.x[IDX.R] - 1);
+  const ahead = fallP - fallO, behind = fallO - fallR;
+  const qs = (f.y[IDX.Q] - f.y[IDX.S]) / 2;
+  document.getElementById('readout').innerHTML =
+    `<b>t = ${hours.toFixed(1)} h</b> &nbsp; fallen toward the Moon: P ${km(fallP)} km, O ${km(fallO)} km, R ${km(fallR)} km` +
+    `<br>P is <b>${km(ahead)} km ahead</b> of where the Earth's surface is, R is <b>${km(behind)} km behind</b>; ` +
+    `Q and S are each ${km(1 - qs)} km closer to the Earth-Moon line`;
+}
+
+// ---------- controls ----------
+const slider = document.getElementById('time');
+const playBtn = document.getElementById('play');
+slider.max = FRAMES.length - 1;
+let playing = false, last = null;
+const SECONDS_ON_SCREEN = 8;
+function tick(ts) {
+  if (!playing) return;
+  if (last === null) last = ts;
+  const step = (ts - last) / 1000 * (FRAMES.length - 1) / SECONDS_ON_SCREEN;
+  if (step >= 1) {
+    frameIdx = Math.min(FRAMES.length - 1, frameIdx + Math.floor(step));
+    last = ts;
+    slider.value = frameIdx;
+    draw();
+  }
+  if (frameIdx >= FRAMES.length - 1) { playing = false; playBtn.textContent = 'Play'; last = null; return; }
+  requestAnimationFrame(tick);
+}
+playBtn.onclick = () => {
+  if (playing) { playing = false; playBtn.textContent = 'Play'; last = null; return; }
+  if (frameIdx >= FRAMES.length - 1) frameIdx = 0;
+  playing = true; playBtn.textContent = 'Pause'; last = null;
+  requestAnimationFrame(tick);
+};
+document.getElementById('reset').onclick = () => {
+  playing = false; playBtn.textContent = 'Play'; last = null; frameIdx = 0; slider.value = 0; draw();
+};
+slider.oninput = () => { frameIdx = +slider.value; draw(); };
+for (const el of document.querySelectorAll('input[name=view], #arrows, #trails')) el.onchange = draw;
+
+// optional start state from the URL, e.g. tides_story.html#end&ride&far
+if (location.hash.includes('end')) { frameIdx = FRAMES.length - 1; slider.value = frameIdx; }
+if (location.hash.includes('ride')) document.querySelector('input[value=ride]').checked = true;
+if (location.hash.includes('far')) distSlider.value = D_TRUE.toFixed(1);
+
+draw1();
+draw();
+
+// ---------- the orbit about the center of mass ----------
+const v3 = makeView(document.getElementById('cv3'), 600, 520, 300, 250, 1);   // world units = px, y up
+const KMPX = 80 / 6370;                      // px per km: Earth radius 80 px
+const RB = 4670 * KMPX;                      // Earth's center's distance from the center of mass, to scale
+const RE3 = 80, RM3 = 215;                   // Earth radius; Moon's orbit (not to scale)
+const ORBIT_S = 8;                           // seconds on screen per 27.3-day orbit
+const MARKS = [[-RE3, 0], [RE3, 0], [0, RE3], [0, -RE3]];
+const ACC_LEN = 40;                          // px for the center's acceleration
+let th = Math.PI, playing3 = false, last3 = null;      // one Play button and one clock for both orbit animations
+let trails3 = MARKS.map(() => []), trailO = [];
+
+function markPos(k) {
+  const ox = -RB * Math.cos(th), oy = -RB * Math.sin(th);
+  const [mx, my] = MARKS[k];                // the marks do not turn
+  return [ox + mx, oy + my];
+}
+
+function draw3() {
+  const v = v3, ctx = v.ctx, sx = v.sx, sy = v.sy;
+  ctx.clearRect(0, 0, v.W, v.H);
+  text(v, 'inertial frame: how the Earth moves', 16, 22,
+       {align: 'left', font: 'bold 18px ' + FONT});
+  // Moon and its orbit
+  ctx.save(); ctx.strokeStyle = '#cbd5e1'; ctx.setLineDash([4, 4]);
+  ctx.beginPath(); ctx.arc(sx(0), sy(0), RM3, 0, 2 * Math.PI); ctx.stroke(); ctx.restore();
+  const mxp = RM3 * Math.cos(th), myp = RM3 * Math.sin(th);
+  circle(v, sx(mxp), sy(myp), 13, C.moonFill, C.edge, 1.3);
+  text(v, 'Moon', sx(mxp), sy(myp) + 26, {font: '16px ' + FONT});
+  // Earth
+  const ox = -RB * Math.cos(th), oy = -RB * Math.sin(th);
+  circle(v, sx(ox), sy(oy), RE3, C.earth, C.edge, 1.5);
+  // painted arrow on the Earth, to show whether it turns
+  const pts = MARKS.map((_, k) => markPos(k));
+  const up = pts[2], down = pts[3];
+  ctx.save(); ctx.strokeStyle = '#9ca3af'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(sx(down[0] * 0.5 + ox * 0.5), sy(down[1] * 0.5 + oy * 0.5));
+  ctx.lineTo(sx(up[0] * 0.5 + ox * 0.5), sy(up[1] * 0.5 + oy * 0.5)); ctx.stroke(); ctx.restore();
+  // trails
+  trailO.push([ox, oy, th]);
+  pts.forEach((p, k) => trails3[k].push(p));
+  while (trailO.length && th - trailO[0][2] > 1.9 * Math.PI) { trailO.shift(); trails3.forEach(t => t.shift()); }   // keep just under one orbit
+  ctx.save(); ctx.lineWidth = 1.6;
+  for (const [t, col] of [[trailO, C.text]].concat(trails3.map(t => [t, '#9ca3af']))) {
+    ctx.strokeStyle = col; ctx.globalAlpha = 0.7; ctx.beginPath();
+    t.forEach((p, i) => (i ? ctx.lineTo(sx(p[0]), sy(p[1])) : ctx.moveTo(sx(p[0]), sy(p[1]))));
+    ctx.stroke();
+  }
+  ctx.restore();
+  // center of mass
+  ctx.save(); ctx.strokeStyle = C.cm; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(sx(-6), sy(0)); ctx.lineTo(sx(6), sy(0)); ctx.moveTo(sx(0), sy(-6)); ctx.lineTo(sx(0), sy(6)); ctx.stroke();
+  ctx.restore();
+  // accelerations: the same vector at every mark
+  const aCen = [Math.cos(th), Math.sin(th)];          // unit vector from O toward the center of mass (and the Moon)
+  const arrows = [[ox, oy]].concat(pts);
+  for (const p of arrows) {
+    arrow(v, p[0], p[1], ACC_LEN * aCen[0], ACC_LEN * aCen[1], C.A, 2.4, true);
+  }
+  for (const p of pts) circle(v, sx(p[0]), sy(p[1]), 5, '#9ca3af', C.edge, 0.8);
+  circle(v, sx(ox), sy(oy), 3.5, C.text, null);
+  text(v, 'O', sx(ox - 15 * aCen[0]), sy(oy - 15 * aCen[1]), {font: 'bold 17px ' + FONT});          // on the side away from the center's arrow
+  text(v, 'center of mass', 36, v.H - 16, {align: 'left', font: '15px ' + FONT, color: C.cm});
+  text(v, "dashed circle: the Moon's path", v.W - 14, v.H - 16, {align: 'right', font: '13px ' + FONT, color: C.mute});
+  ctx.save(); ctx.strokeStyle = C.cm; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(16, v.H - 16); ctx.lineTo(28, v.H - 16); ctx.moveTo(22, v.H - 22); ctx.lineTo(22, v.H - 10); ctx.stroke();
+  ctx.restore();
+  document.getElementById('cap3').textContent =
+    'Every mark goes around a circle the same size as the center\'s, so every mark has the same acceleration.';
+}
+
+function tick3(ts) {
+  if (!playing3) return;
+  if (last3 !== null) { const dt = Math.min((ts - last3) / 1000, 0.05); th += 2 * Math.PI * dt / ORBIT_S; t4 += dt; }
+  last3 = ts;
+  th4 = th;
+  draw3(); draw4();
+  requestAnimationFrame(tick3);
+}
+const play3 = document.getElementById('play3');
+play3.textContent = playing3 ? 'Pause' : 'Play';
+play3.onclick = () => {
+  playing3 = !playing3; play3.textContent = playing3 ? 'Pause' : 'Play'; last3 = null;
+  if (playing3) requestAnimationFrame(tick3);
+};
+draw3();
+if (playing3) requestAnimationFrame(tick3);
+
+
+// ---------- section 2: the tidal force at P, Q, R and S (the Fig. 9.4 version) ----------
+const dist94 = document.getElementById('dist94');
+function draw94() {
+  const D = +dist94.value, AL = 62, OX = 330, OY = 180, RE = 80;      // |A| drawn as 62 px at every distance
+  const set = (id, x1, y1, x2, y2) => {
+    const el = document.getElementById(id);
+    el.setAttribute('x1', x1.toFixed(1)); el.setAttribute('y1', y1.toFixed(1));
+    el.setAttribute('x2', x2.toFixed(1)); el.setAttribute('y2', y2.toFixed(1));
+    el.style.display = Math.hypot(x2 - x1, y2 - y1) < 2.5 ? 'none' : '';   // too short to draw an arrow
+  };
+  // optional: draw every pull's difference from the pull at O larger, by x 1 at 3 R_e up to x 20 at the true
+  // distance. The blue arrow is redrawn with it, so blue + orange = green still holds on the screen.
+  const MAG = document.getElementById('mag94').checked ? D / 3 : 1;
+  const pct = [];
+  for (let k = 0; k < 8; k++) {                                   // k = 0 is R, 2 is Q, 4 is P, 6 is S
+    const x = Math.cos(k * Math.PI / 4), y = Math.sin(k * Math.PI / 4);
+    const dx = x + D, r = Math.hypot(dx, y);
+    const fx = -AL * D * D * dx / (r * r * r), fy = AL * D * D * y / (r * r * r);   // the Moon's pull, screen coordinates
+    const px = OX + RE * x, py = OY - RE * y;
+    // all three arrows start at the point itself (Michael, 2026-11-22: no vertical offsets between them)
+    set('t94-' + k + '-b', px, py, px - AL + MAG * (fx + AL), py + MAG * fy);
+    set('t94-' + k + '-o', px, py, px + AL, py);
+    set('t94-' + k + '-g', px, py, px + MAG * (fx + AL), py + MAG * fy);
+    pct[k] = 100 * Math.hypot(fx + AL, fy) / AL;
+  }
+  document.getElementById('t94-ftid').style.display = document.getElementById('t94-0-g').style.display;   // no label without green arrows
+  // Moon: at its true place if it fits, otherwise at the left edge with a break mark
+  const fits = OX - RE * D - 20 >= 12, mx = fits ? OX - RE * D : 38;
+  document.getElementById('t94-moon').setAttribute('cx', mx);
+  document.getElementById('t94-moonlab').setAttribute('x', mx);
+  document.getElementById('t94-break').style.display = fits ? 'none' : '';
+  const atTrue = Math.abs(D - D_TRUE) < 0.06;
+  const RE_SVG = '<tspan font-style="italic">R</tspan><tspan font-size="9" dy="3">e</tspan>';
+  document.getElementById('t94-note').innerHTML = (atTrue
+    ? 'Moon at its true distance'
+    : 'Moon ' + D.toFixed(1) + ' ' + RE_SVG + '<tspan dy="-3"> away (true distance 60 </tspan>' + RE_SVG + '<tspan dy="-3">)</tspan>') +
+    (document.getElementById('mag94').checked ? '; differences drawn x ' + MAG.toFixed(1) : '');
+  document.getElementById('readout94').innerHTML =
+    `<b><i>d</i><sub>o</sub> = ${D.toFixed(1)} <i>R</i><sub>e</sub></b> &nbsp; tidal force, as a percentage of the Moon's pull at O: ` +
+    `P ${pct[4].toFixed(1)}%, R ${pct[0].toFixed(1)}%, Q and S ${pct[2].toFixed(1)}%`;
+}
+dist94.oninput = draw94;
+document.getElementById('mag94').onchange = draw94;
+if (location.hash.includes('mag')) document.getElementById('mag94').checked = true;
+document.getElementById('truedist94').onclick = () => { dist94.value = D_TRUE.toFixed(1); draw94(); };
+if (location.hash.includes('far')) dist94.value = D_TRUE.toFixed(1);
+draw94();
+
+
+// ---------- the ocean settling as the Earth and Moon orbit ----------
+const v4 = makeView(document.getElementById('cv4'), 600, 520, 300, 250, 1);   // world units = px, y up
+const SETTLE_S = 0.25 * ORBIT_S;             // e-folding time of the hand-drawn settling: a quarter orbit, about a week
+const DEPTH4 = 14, BULGE4 = 12;              // px: mean ocean depth, and the rise at P and R once settled
+let th4 = Math.PI, t4 = 0;                   // the Moon's angle (kept equal to th) and the time since the start
+
+function draw4() {
+  const v = v4, ctx = v.ctx, sx = v.sx, sy = v.sy;
+  ctx.clearRect(0, 0, v.W, v.H);
+  text(v, 'inertial frame: with the ocean', 16, 22, {align: 'left', font: 'bold 18px ' + FONT});
+  ctx.save(); ctx.strokeStyle = '#cbd5e1'; ctx.setLineDash([4, 4]);
+  ctx.beginPath(); ctx.arc(sx(0), sy(0), RM3, 0, 2 * Math.PI); ctx.stroke(); ctx.restore();
+  const mxp = RM3 * Math.cos(th4), myp = RM3 * Math.sin(th4);
+  circle(v, sx(mxp), sy(myp), 13, C.moonFill, C.edge, 1.3);
+  text(v, 'Moon', sx(mxp), sy(myp) + 26, {font: '16px ' + FONT});
+  const ox = -RB * Math.cos(th4), oy = -RB * Math.sin(th4);
+  // the ocean: the equilibrium two-bulge shape, (3 cos^2 - 1)/2 about the Earth-Moon line, eased in
+  const amp = 1 - Math.exp(-t4 / SETTLE_S);
+  ctx.save(); ctx.beginPath();
+  for (let k = 0; k <= 180; k++) {
+    const phi = 2 * Math.PI * k / 180, c = Math.cos(phi - th4);
+    const r = RE3 + DEPTH4 + amp * BULGE4 * (3 * c * c - 1) / 2;
+    const X = sx(ox + r * Math.cos(phi)), Y = sy(oy + r * Math.sin(phi));
+    if (k === 0) ctx.moveTo(X, Y); else ctx.lineTo(X, Y);
+  }
+  ctx.closePath(); ctx.fillStyle = '#cfe8f7'; ctx.fill(); ctx.strokeStyle = C.sea; ctx.lineWidth = 2.5; ctx.stroke();
+  ctx.restore();
+  circle(v, sx(ox), sy(oy), RE3, C.earth, C.edge, 1.5);
+  // painted line on the Earth: it does not turn
+  ctx.save(); ctx.strokeStyle = '#9ca3af'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(sx(ox), sy(oy - RE3 / 2)); ctx.lineTo(sx(ox), sy(oy + RE3 / 2)); ctx.stroke(); ctx.restore();
+  // center of mass
+  ctx.save(); ctx.strokeStyle = C.cm; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(sx(-6), sy(0)); ctx.lineTo(sx(6), sy(0)); ctx.moveTo(sx(0), sy(-6)); ctx.lineTo(sx(0), sy(6)); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(16, v.H - 16); ctx.lineTo(28, v.H - 16); ctx.moveTo(22, v.H - 22); ctx.lineTo(22, v.H - 10); ctx.stroke();
+  ctx.restore();
+  text(v, 'center of mass', 36, v.H - 16, {align: 'left', font: '15px ' + FONT, color: C.cm});
+  text(v, "dashed circle: the Moon's path", v.W - 14, v.H - 16, {align: 'right', font: '13px ' + FONT, color: C.mute});
+  // at P, Q, R, S (set by the Moon's direction): the Moon's pull, A for comparison, and their difference x 3;
+  // computed for a Moon 10 R_e away, as in the falling animation
+  if (document.getElementById('arrows4').checked) {
+    const e1 = [Math.cos(th4), Math.sin(th4)], e2 = [-Math.sin(th4), Math.cos(th4)], D = 10, AL = 44, OFF = 10;
+    const toWorld = (a, b) => [a * e1[0] + b * e2[0], a * e1[1] + b * e2[1]];     // (along, across) the Earth-Moon line
+    for (const [xp, yp] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) {
+      const r = Math.hypot(D - xp, yp);
+      const fa = AL * D * D * (D - xp) / (r * r * r), fb = -AL * D * D * yp / (r * r * r);
+      const [px, py] = toWorld(RE3 * xp, RE3 * yp), [ux, uy] = toWorld(0, OFF);
+      const [fx, fy] = toWorld(fa, fb), [ax, ay] = toWorld(AL, 0), [gx, gy] = toWorld(3 * (fa - AL), 3 * fb);
+      arrow(v, ox + px + ux, oy + py + uy, ax, ay, C.A, 2, true);
+      arrow(v, ox + px - ux, oy + py - uy, fx, fy, C.moon, 2.5, false);
+      arrow(v, ox + px, oy + py, gx, gy, C.tid, 3.5, false);
+    }
+  }
+  circle(v, sx(ox), sy(oy), 3.5, C.text, null);
+  text(v, 'O', sx(ox - 15 * Math.cos(th4)), sy(oy - 15 * Math.sin(th4)), {font: 'bold 17px ' + FONT});
+  document.getElementById('cap4').textContent = t4 === 0
+    ? 'Before the start: the ocean is the same depth all the way around.'
+    : 'Day ' + (27.3 * t4 / ORBIT_S).toFixed(0) + ': the bulges are ' + (100 * amp).toFixed(0) + '% of their settled height.';
+}
+document.getElementById('reset4').onclick = () => {
+  playing3 = false; play3.textContent = 'Play'; last3 = null;
+  th = Math.PI; th4 = th; t4 = 0; trailO = []; trails3 = MARKS.map(() => []);
+  draw3(); draw4();
+};
+document.getElementById('arrows4').onchange = draw4;
+if (location.hash.includes('settled')) { t4 = 1.3 * ORBIT_S; th4 = Math.PI + 2 * Math.PI * 1.3; th = th4; trailO = []; trails3 = MARKS.map(() => []); draw3(); }
+draw4();
+
+// the canvas labels use KaTeX's font, which arrives after the first draw
+if (document.fonts) document.fonts.addEventListener('loadingdone', () => { draw1(); draw(); draw3(); draw4(); });
+</script>
+<!-- hover footnotes: begin (written by shared/html_footnotes.py; edit there, not here) -->
+<style>
+  .fn-tip { position: absolute; display: none; z-index: 50; max-width: min(380px, calc(100vw - 16px));
+            box-sizing: border-box; padding: 8px 11px; background: #fff; color: #1f2937;
+            border: 1px solid #d1d5db; border-radius: 8px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+            font-size: 13px; line-height: 1.45; text-align: left; pointer-events: none; }
+</style>
+<script>
+(function () {
+  const tip = document.createElement('div');
+  tip.className = 'fn-tip';
+  tip.setAttribute('role', 'tooltip');
+  document.body.appendChild(tip);
+  function show(a) {
+    const note = document.getElementById(a.getAttribute('href').slice(1));
+    if (!note) return;
+    const copy = note.cloneNode(true);
+    for (const back of copy.querySelectorAll('a[href^="#fr"]')) back.remove();
+    tip.innerHTML = copy.innerHTML;
+    tip.style.display = 'block';
+    const r = a.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+    const x = Math.max(8, Math.min(r.left + r.width / 2 - w / 2, document.documentElement.clientWidth - w - 8));
+    const y = r.top - h - 8 >= 8 ? r.top - h - 8 : r.bottom + 8;      // above the number, or below near the top
+    tip.style.left = (x + window.scrollX) + 'px';
+    tip.style.top = (y + window.scrollY) + 'px';
+  }
+  function hide() { tip.style.display = 'none'; }
+  for (const a of document.querySelectorAll('sup a[href^="#fn"]')) {
+    a.addEventListener('mouseenter', () => show(a));
+    a.addEventListener('focus', () => show(a));
+    a.addEventListener('mouseleave', hide);
+    a.addEventListener('blur', hide);
+    a.addEventListener('click', hide);
+  }
+})();
+</script>
+<!-- hover footnotes: end -->
+</body>
+</html>
