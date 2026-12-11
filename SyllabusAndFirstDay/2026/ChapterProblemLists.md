@@ -109,7 +109,7 @@ Homework: HW11: 11.6, 11.9 (optional), 11.12 (optional), 11.14 (optional), 11.17
 
 | Day | Look at | In class |
 | --- | --- | --- |
-| 1 | -- | driven-pendulum notebook: period exploration, Poincare section |
-| 2 | -- | bifurcation diagram, Lyapunov exponent |
+| 1 | -- | chaos_day1_explore notebook: period exploration, Poincare section, Taylor Figs. 12.17-12.18 |
+| 2 | -- | chaos_day2_explore notebook: bifurcation diagram, Lyapunov exponent |
 
 Homework: HW13: 12.1, 12.13 + parts (b), (c), 12.6 (optional), 12.7 (optional), 12.8-12.10 (optional)

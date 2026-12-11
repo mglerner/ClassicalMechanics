@@ -484,8 +484,8 @@ _PCCI = {   # the hand table; PCCI below is the effective one (a PCCI follows it
     date(2026, 12, 4): "Read 12.1-12.2: in a sentence, what does it mean "
                        "for an equation of motion to be linear, and what do "
                        "we lose when it isn't?",
-    date(2026, 12, 7): "Log into jupyterhub.smith.edu and open the driven-"
-                       "pendulum notebook on Moodle; bring your laptop",
+    date(2026, 12, 7): "Log into jupyterhub.smith.edu and open the "
+                       "chaos_day2_explore notebook on Moodle; bring your laptop",
 }
 # The PCCI of a slip-made "(continued)" day, keyed by its actual date (calendar_rows.continued_pcci).
 CONTINUED_PCCI = {
@@ -549,8 +549,8 @@ CHAPTER_PROBLEMS = {
              inclass=[["11.2", "11.3"], ["11.5"], []],
              hw=[("HW11", ["11.6", "11.9 (optional)", "11.12 (optional)", "11.14 (optional)", "11.17 (optional)"])]),
     12: dict(lookat=[[], []],
-             inclass=[["driven-pendulum notebook: period exploration, Poincare section"],
-                      ["bifurcation diagram, Lyapunov exponent"]],
+             inclass=[["chaos_day1_explore notebook: period exploration, Poincare section, Taylor Figs. 12.17-12.18"],
+                      ["chaos_day2_explore notebook: bifurcation diagram, Lyapunov exponent"]],
              hw=[("HW13", ["12.1", "12.13 + parts (b), (c)", "12.6 (optional)", "12.7 (optional)",
                            "12.8-12.10 (optional)"])]),
 }
