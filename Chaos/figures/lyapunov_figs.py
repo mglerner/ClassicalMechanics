@@ -75,6 +75,18 @@ def main(out):
     fig.tight_layout()
     fig.savefig(out / "will-w17-w18-logsep.png", dpi=150)
     plt.close(fig)
+    # the same pair in the shape and axis ranges of Will's own picture (his pptx image26.png, 969 x 362),
+    # to set ours under his: identical to the knee, different after it
+    fig, (a, b) = plt.subplots(1, 2, figsize=(9.69, 3.62))
+    with plt.rc_context({"font.size": 10}):
+        trajectories(a, t, p1, p2)
+        logsep(b, t, p1, p2)
+        a.set_ylim(-110, 8)
+        b.set_ylim(3e-7, 200)
+        b.set_yticks([1e-6, 1e-3, 1])
+        fig.tight_layout()
+    fig.savefig(out / "ours-like-will.png", dpi=200)
+    plt.close(fig)
 
     # Taylor's 1.105 case: the attractor is about 2 pi wide in phi
     t, p1, v1, p2, v2 = pair(1.105, 1e-4, 200)
